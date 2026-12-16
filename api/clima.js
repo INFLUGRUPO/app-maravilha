@@ -2,6 +2,8 @@
 const URL_MET = 'https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=-3.5049&lon=-38.9090';
 const H = 36e5, local = t => new Date(t - 3 * H).toISOString();
 const tipo = s => { s = String(s || ''); return /thunder/.test(s) ? 'raio' : /rain|sleet|snow/.test(s) ? 'chuva' : /^(cloudy|fog)/.test(s) ? 'nuvem' : /^partly/.test(s) ? 'parcial' : s ? 'sol' : ''; };
+// o ícone do dia tem de combinar com o total de chuva, mesmo quando a manhã é de sol
+const doDia = d => d.ic === 'raio' ? 'raio' : d.chuva < 1 ? (d.ic === 'chuva' ? 'parcial' : d.ic) : /sol|parcial/.test(d.ic) ? 'pancada' : 'chuva';
 const r1 = x => Math.round(x * 10) / 10;
 function resume(j, agora) {
   const S = j.properties.timeseries.map(e => ({ em: Date.parse(e.time), i: e.data.instant.details, h1: e.data.next_1_hours, h6: e.data.next_6_hours }));
@@ -18,7 +20,7 @@ function resume(j, agora) {
   return {
     em: agora,
     agora: { t: Math.round(a.i.air_temperature), vento: Math.round(a.i.wind_speed * 3.6), uv: Math.round(a.i.ultraviolet_index_clear_sky || 0), chuva: r1((px.details || {}).precipitation_amount || 0), ic: tipo(sy), noite: /_night/.test(sy || '') },
-    dias: Object.values(D).filter(d => d.data > hoje && d.n >= 3 && d.ic).slice(0, 5).map(d => ({ data: d.data, min: Math.round(Math.min(...d.t)), max: Math.round(Math.max(...d.t)), vento: Math.round(Math.max(...d.v) * 3.6), chuva: r1(d.chuva), ic: d.ic === 'chuva' && d.chuva < .5 ? 'parcial' : d.ic }))
+    dias: Object.values(D).filter(d => d.data > hoje && d.n >= 3 && d.ic).slice(0, 5).map(d => ({ data: d.data, min: Math.round(Math.min(...d.t)), max: Math.round(Math.max(...d.t)), vento: Math.round(Math.max(...d.v) * 3.6), chuva: r1(d.chuva), ic: doDia(d) }))
   };
 }
 module.exports = async (req, res) => {

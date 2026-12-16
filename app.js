@@ -75,7 +75,7 @@ function telaHoje() {
 }
 /* Clima: guarda a última previsão para abrir sem sinal; some se tiver mais de 12 horas */
 let clima = ler('maravilha-clima', null);
-const CEU = { sol: 'Céu aberto', parcial: 'Sol entre nuvens', nuvem: 'Nublado', chuva: 'Chuva', raio: 'Chuva com raios' };
+const CEU = { sol: 'Céu aberto', parcial: 'Sol entre nuvens', nuvem: 'Nublado', chuva: 'Chuva', pancada: 'Sol com pancadas de chuva', raio: 'Chuva com raios' };
 const num = x => String(x).replace('.', ',');
 function porDoSol(d) { // cálculo astronômico para a Taíba (3,50° S, 38,91° O)
   const n = (base(d) - base(d.slice(0, 4) + '-01-01')) / DIA + 1, g = 2 * Math.PI / 365 * (n - 1 + .25);
@@ -90,7 +90,7 @@ function telaClima() {
   const ceu = a.ic === 'parcial' && a.noite ? 'Poucas nuvens' : a.ic === 'sol' && a.noite ? 'Noite aberta' : CEU[a.ic] || '';
   const dica = velho ? '' : a.ic === 'raio' ? 'Há previsão de raios. Saia do mar e da areia aberta.' : a.ic === 'chuva' ? 'Leve capa e proteja o celular.' : a.uv >= 6 ? 'Sol muito forte agora. Reforce o protetor e beba água.' : a.vento >= 30 ? 'Vento forte na praia. Prenda chapéu e canga.' : '';
   $('#clima').innerHTML = `<div class="clima"><div class="cl-a">${velho ? '' : `<svg aria-hidden="true"><use href="#t-${a.noite && /sol|parcial/.test(a.ic) ? 'lua' : a.ic || 'sol'}"/></svg><div><b class="k">${a.t}°</b></div>`}<div><h2>Tempo na Taíba</h2><p>${velho ? 'Previsão das ' + hhmm(clima.em) : ceu}</p></div></div>
-  <ul class="cl-i">${velho ? '' : `<li>Vento<b>${a.vento} km/h</b></li><li>Índice UV<b>${a.uv}</b></li>`}<li>Pôr do sol<b>${porDoSol(h)}</b></li></ul>${dica ? `<p class="cl-d">${dica}</p>` : ''}
+  <ul class="cl-i">${velho ? '' : `<li>Vento<b>${a.vento} km/h</b></li>${a.noite ? '' : `<li>Índice UV<b>${a.uv}</b></li>`}`}<li>Pôr do sol<b>${porDoSol(h)}</b></li></ul>${dica ? `<p class="cl-d">${dica}</p>` : ''}
   <ol class="cl-s">${ds.map(d => `<li>${new Date(base(d.data) + 12 * HORA).toLocaleDateString('pt-BR', { weekday: 'short', timeZone: 'America/Fortaleza' }).replace('.', '')}<svg role="img" aria-label="${CEU[d.ic]}"><use href="#t-${d.ic}"/></svg><b>${d.max}°</b><span>${d.min}°</span><small>${d.chuva >= .5 ? num(Math.round(d.chuva)) + ' mm' : '0 mm'}</small></li>`).join('')}</ol>
   <p class="cl-f">Previsão: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a>. Pode mudar ao longo do dia.</p></div>`;
 }
