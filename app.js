@@ -43,36 +43,42 @@ let pacote = ler('maravilha-pacote', null), avisos = ler('maravilha-avisos', [])
 const hoje0 = iso(agora()); let dia = dias.some(d => d.data === hoje0) ? hoje0 : dias[1].data;
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
 
+const abertos = new Set(); // linhas abertas continuam abertas quando a tela se atualiza
+document.addEventListener('toggle', e => { const k = e.target.dataset?.ab; if (k) e.target.open ? abertos.add(k) : abertos.delete(k); }, true);
+const ab = k => `data-ab="${k}"${abertos.has(k) ? ' open' : ''}`;
+const seta = '<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg>';
 const fav = i => `<button class="fav" data-fav="${i.id}" aria-pressed="${favs.has(i.id)}" aria-label="Salvar ${esc(i.t)} na agenda">${ic('cor')}</button>`;
 const item = (i, av = '', quando = '') => {
-  const n = agora(), ja = n >= i.ini && n < i.fim && i.hi !== 'Dia';
-  const loc = i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener" aria-label="${esc(i.local)}, abrir rota">${esc(i.local)}</a>` : esc(i.local);
-  return `<div class="it"><div class="hr">${i.hi}<small>${esc(i.ate)}</small></div><div><h3>${esc(i.t)}</h3><p>${ja ? '<span class="ja">Agora</span> · ' : quando ? `<b>${quando}</b> · ` : ''}${loc}</p>${i.info ? `<p>${esc(i.info)}</p>` : ''}${i.atos ? `<p>${i.atos.map(a => esc(a.n)).join(', ')}</p>` : ''}${av ? `<p class="ja">${esc(av)}</p>` : ''}</div>${fav(i)}</div>`;
+  const n = agora(), ja = n >= i.ini && n < i.fim && i.hi !== 'Dia', dur = /^até/.test(i.ate) ? i.hi + ' ' + i.ate : i.hi === 'Dia' ? 'Dia todo' : i.hi + ' ' + i.ate;
+  return `<div class="it"><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3><p>${ja ? '<span class="ja">Agora</span>, ' : quando ? quando + ', ' : ''}${esc(i.local)}</p>${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${i.info ? `<span>${esc(i.info[0].toUpperCase() + i.info.slice(1)).replace(/ · /g, '<br>')}</span>` : ''}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}</div></details>${fav(i)}</div>`;
 };
 const rotulo = d => { const k = Math.round((base(d) - base(iso(agora()))) / DIA); return k === 0 ? 'Hoje' : k === 1 ? 'Amanhã' : dm(d); };
 
-/* Hoje */
-function telaHoje() {
-  const n = agora(), h = iso(n), falta = Math.round((base(dias[1].data) - base(h)) / DIA), noite = festas.find(f => n >= f.ini && n < f.fim) || festas.find(f => n < f.ini && iso(f.ini) === h);
-  let a, b, c;
-  if (falta > 1) [a, b, c] = ['Faltam', falta + ' dias', 'para a primeira festa'];
-  else if (falta === 1) [a, b, c] = ['O Maravilha', 'Começa', 'amanhã, na Taíba'];
-  else if (noite) [a, b, c] = n >= noite.ini ? ['Acontecendo agora', noite.t, 'até ' + hhmm(noite.fim)] : ['Hoje tem', noite.t, 'às ' + noite.hi];
-  else if (n > FIM) [a, b, c] = ['A vida é uma', 'Maravilha', 'Obrigado por viver essa semana'];
-  else if (h === '2027-01-01') [a, b, c] = ['Que seja', 'Feliz 2027', 'com o pé na areia'];
-  else [a, b, c] = ['A vida é uma', 'Maravilha', 'Beach Club das 8h às 18h'];
-  $('#c1').textContent = a; $('#c2').textContent = b; $('#c3').textContent = c; $('#c2').className = b.length > 9 ? 'm' : '';
-  const u = avisos[0];
-  $('#destaque').innerHTML = u ? `<a href="#avisos"><span>${u.tipo === 'urgente' ? 'Aviso urgente' : 'Último aviso'}</span><b>${esc(u.titulo)}</b><p>${esc(u.texto.length > 130 ? u.texto.slice(0, 127).replace(/\s\S*$/, '') + '…' : u.texto)}</p></a>` : '';
-  const ja = todos.filter(i => i.hi === 'Dia' ? i.dia.data === h && n < i.fim : n >= i.ini && n < i.fim), prox = todos.filter(i => i.ini > n).sort((x, y) => x.ini - y.ini);
-  const ato = noite && noite.atos.find(t => n >= t.ini && n < t.fim);
-  $('#agora').innerHTML = ja.length ? `<div class="bl"><h2>${ja.every(i => i.hi === 'Dia') ? 'Hoje na Taíba' : 'Acontecendo agora'}</h2>${ja.map(i => item(i, i === noite && ato ? 'No palco: ' + ato.n : '')).join('')}</div>` : '';
-  $('#tprox').textContent = !prox.length ? 'Até a próxima' : n < dias[0].itens[0].ini ? 'Para começar' : 'A seguir';
-  $('#prox').innerHTML = prox.length ? prox.slice(0, 4).map(i => item(i, '', rotulo(i.dia.data))).join('') : '<p>A semana acabou. Obrigado por viver o Maravilha com a gente.</p>';
-  telaClima();
-  $('#bmala').hidden = n > PRIMEIRA + DIA;
-  const k = festas.findIndex(f => n < f.fim); if (k > 0 && !telaHoje.rolou) { telaHoje.rolou = 1; requestAnimationFrame(() => { const t = $('#trilho'); t.scrollLeft = t.children[k].offsetLeft - t.children[0].offsetLeft; }); }
+/* Hoje: o horizonte acompanha a hora real na Taíba */
+function cena() {
+  const n = agora(), h = (n - base(iso(n))) / HORA, nasce = 5.4, poe = 17.7, dia = h >= nasce && h < poe;
+  const f = dia ? (h - nasce) / (poe - nasce) : ((h - poe + 24) % 24) / (24 - poe + nasce);
+  const e = $('#cena'); e.className = 'cena ' + (!dia ? 'noite' : h < 7.5 ? 'manha' : h < 16 ? 'dia' : 'tarde');
+  e.style.setProperty('--x', 18 + f * 64 + '%'); e.style.setProperty('--y', 57 - Math.sin(Math.PI * f) * 27 + '%');
+  $('meta[name=theme-color]').content = getComputedStyle(e).getPropertyValue('--c1').trim();
 }
+function telaHoje() {
+  cena();
+  const n = agora(), h = iso(n), falta = Math.round((base(dias[1].data) - base(h)) / DIA), noite = festas.find(f => n >= f.ini && n < f.fim) || festas.find(f => n < f.ini && iso(f.ini) === h);
+  const ato = noite && noite.atos.find(t => n >= t.ini && n < t.fim);
+  const [b, c] = falta > 1 ? [`Faltam ${falta} dias`, 'para a primeira noite, o Luau Uaradei'] : falta === 1 ? ['Bem-vindo à Taíba', 'Hoje é dia de check-in e do primeiro mergulho']
+    : noite ? [noite.t, n >= noite.ini ? (ato ? 'No palco agora: ' + ato.n : 'Acontecendo agora') : 'Hoje, às ' + noite.hi]
+    : n > FIM ? ['Até a próxima', 'Obrigado por viver essa semana com a gente'] : h === '2027-01-01' ? ['Feliz 2027', 'O Beach Club está aberto, sem pressa'] : ['A vida é uma maravilha', 'Último dia, com recovery e música no Beach Club'];
+  $('#c2').textContent = b; $('#c3').textContent = c;
+  const u = avisos[0], novo = u && !lidos.has(u.id);
+  $('#destaque').innerHTML = u ? `<a class="ln" href="#avisos">${ic('sino')}<span>${esc(u.titulo)}<small>${u.tipo === 'urgente' ? '<span class="ja">Aviso urgente</span>' : novo ? '<span class="ja">Aviso novo</span>' : 'Último aviso'}</small></span>${seta}</a>` : '';
+  const ja = todos.filter(i => i !== noite && (i.hi === 'Dia' ? i.dia.data === h && n < i.fim : n >= i.ini && n < i.fim)), prox = todos.filter(i => i.ini > n).sort((x, y) => x.ini - y.ini);
+  $('#agora').innerHTML = ja.length ? `<div class="bl"><h2>${ja.every(i => i.hi === 'Dia') ? 'Hoje na Taíba' : 'Agora'}</h2>${ja.map(i => item(i)).join('')}</div>` : '';
+  $('#tprox').textContent = !prox.length ? 'A semana acabou' : n < dias[0].itens[0].ini ? 'Os primeiros momentos' : 'A seguir';
+  $('#prox').innerHTML = prox.slice(0, 3).map(i => item(i, '', rotulo(i.dia.data))).join('');
+  telaClima(); $('#bmala').hidden = n > PRIMEIRA + DIA;
+}
+
 /* Clima: guarda a última previsão para abrir sem sinal; some se tiver mais de 12 horas */
 let clima = ler('maravilha-clima', null);
 const CEU = { sol: 'Céu aberto', parcial: 'Sol entre nuvens', nuvem: 'Nublado', chuva: 'Chuva', pancada: 'Sol com pancadas de chuva', raio: 'Chuva com raios' };
@@ -85,25 +91,25 @@ function porDoSol(d) { // cálculo astronômico para a Taíba (3,50° S, 38,91°
   return hhmm(base(d) + (720 - 4 * (-38.909 - ha) - eq - 180) * 6e4);
 }
 function telaClima() {
-  const n = agora(); if (!clima || !clima.agora || n - clima.em > 12 * HORA || n > FIM + DIA) { $('#clima').innerHTML = ''; return; }
+  const n = agora(), bom = clima && clima.agora && n - clima.em <= 12 * HORA && n <= FIM + DIA; $('#clima').hidden = !bom; if (!bom) return;
   const a = clima.agora, velho = n - clima.em > 3 * HORA, h = iso(n), ds = clima.dias.filter(d => d.data > h);
-  const ceu = a.ic === 'parcial' && a.noite ? 'Poucas nuvens' : a.ic === 'sol' && a.noite ? 'Noite aberta' : CEU[a.ic] || '';
+  const ceu = a.ic === 'parcial' && a.noite ? 'Poucas nuvens' : a.ic === 'sol' && a.noite ? 'Céu limpo' : CEU[a.ic] || '';
   const dica = velho ? '' : a.ic === 'raio' ? 'Há previsão de raios. Saia do mar e da areia aberta.' : a.ic === 'chuva' ? 'Leve capa e proteja o celular.' : a.uv >= 6 ? 'Sol muito forte agora. Reforce o protetor e beba água.' : a.vento >= 30 ? 'Vento forte na praia. Prenda chapéu e canga.' : '';
-  $('#clima').innerHTML = `<div class="clima"><div class="cl-a">${velho ? '' : `<svg aria-hidden="true"><use href="#t-${a.noite && /sol|parcial/.test(a.ic) ? 'lua' : a.ic || 'sol'}"/></svg><div><b class="k">${a.t}°</b></div>`}<div><h2>Tempo na Taíba</h2><p>${velho ? 'Previsão das ' + hhmm(clima.em) : ceu}</p></div></div>
-  <ul class="cl-i">${velho ? '' : `<li>Vento<b>${a.vento} km/h</b></li>${a.noite ? '' : `<li>Índice UV<b>${a.uv}</b></li>`}`}<li>Pôr do sol<b>${porDoSol(h)}</b></li></ul>${dica ? `<p class="cl-d">${dica}</p>` : ''}
-  <ol class="cl-s">${ds.map(d => `<li>${new Date(base(d.data) + 12 * HORA).toLocaleDateString('pt-BR', { weekday: 'short', timeZone: 'America/Fortaleza' }).replace('.', '')}<svg role="img" aria-label="${CEU[d.ic]}"><use href="#t-${d.ic}"/></svg><b>${d.max}°</b><span>${d.min}°</span><small>${d.chuva >= .5 ? num(Math.round(d.chuva)) + ' mm' : '0 mm'}</small></li>`).join('')}</ol>
-  <p class="cl-f">Previsão: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a>. Pode mudar ao longo do dia.</p></div>`;
+  $('#cl-ic').setAttribute('href', '#t-' + (velho ? 'parcial' : a.noite && /sol|parcial/.test(a.ic) ? 'lua' : a.ic || 'sol'));
+  $('#cl-r').innerHTML = velho ? `Tempo na Taíba<small>Previsão das ${hhmm(clima.em)}</small>` : `${a.t}° na Taíba<small>${ceu}, vento de ${a.vento} km/h</small>`;
+  $('#cl-d').innerHTML = `${dica ? `<p>${dica}</p>` : ''}<ul class="cl-i"><li>Pôr do sol<b>${porDoSol(h)}</b></li>${velho || a.noite ? '' : `<li>Índice UV<b>${a.uv}</b></li>`}</ul>
+  <ul class="cl-s">${ds.map(d => `<li>${new Date(base(d.data) + 12 * HORA).toLocaleDateString('pt-BR', { weekday: 'short', timeZone: 'America/Fortaleza' }).replace('.', '')}<svg role="img" aria-label="${CEU[d.ic]}"><use href="#t-${d.ic}"/></svg><b>${d.max}°</b><span>${d.min}°</span><small>${d.chuva >= .5 ? num(Math.round(d.chuva)) : 0} mm</small></li>`).join('')}</ul>
+  <p class="sec">Previsão: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a></p>`;
 }
 async function buscaClima() {
   if (clima && agora() - clima.em < HORA / 2) return;
   try { const r = await fetch('api/clima'); if (!r.ok) return; const j = await r.json(); if (!j.agora) return; clima = j; gravar('maravilha-clima', j); if (vista === 'hoje') telaClima(); } catch {}
 }
 const feito = new Set(ler('maravilha-mala', []));
-$('#mala').className = 'mala';
-$('#mala').innerHTML = MALA.map(([t, d], k) => `<label><input type="checkbox" data-mala="${k}" ${feito.has(k) ? 'checked' : ''}><span><b>${t}</b>${d}</span></label>`).join('');
-$('#mala').onchange = e => { const k = +e.target.dataset.mala; e.target.checked ? feito.add(k) : feito.delete(k); gravar('maravilha-mala', [...feito]); };
-$('#trilho').innerHTML = festas.map((f, k) => `<button class="cartaz arte c${k}" data-festa="${k}"><span>${f.dia.semana}, ${dm(f.dia.data)}</span><span class="k">${esc(f.t)}</span><small>${f.atos.map(a => esc(a.n)).join(', ')}</small></button>`).join('');
-$('#trilho').addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); $('#trilho').scrollBy({ left: k * 252, behavior: 'smooth' }); } });
+$('#mala').classList.add('mala');
+const contaMala = () => $('#nmala').textContent = feito.size ? `${feito.size} de ${MALA.length} prontos` : 'O que não pode faltar na mala';
+$('#mala').innerHTML = MALA.map(([t, d], k) => `<label><input type="checkbox" data-mala="${k}" ${feito.has(k) ? 'checked' : ''}><span>${t}</span></label>`).join(''); contaMala();
+$('#mala').onchange = e => { const k = +e.target.dataset.mala; e.target.checked ? feito.add(k) : feito.delete(k); gravar('maravilha-mala', [...feito]); contaMala(); };
 
 /* Programação */
 const FILT = [['tudo', 'Tudo'], ['move', 'Yoga e treino'], ['beach', 'Areia'], ['ocean', 'Mar'], ['connect', 'Experiências'], ['festa', 'Festas']];
@@ -120,17 +126,18 @@ function telaProg() {
   for (const v of ['dias', 'festas', 'agenda']) $('#v-' + v).hidden = v !== vis;
   $('#dias').hidden = vis !== 'dias';
   if (vis === 'dias') {
-    $('#dias').innerHTML = dias.map(d => `<button data-dia="${d.data}" aria-label="${d.semana}, ${dm(d.data)}" aria-pressed="${d.data === dia && !busca}">${d.semana.slice(0, 3)}<span class="k">${d.data.slice(8)}</span></button>`).join('');
+    $('#dias').innerHTML = dias.map(d => `<button data-dia="${d.data}" aria-label="${d.semana}, ${dm(d.data)}" aria-pressed="${d.data === dia && !busca}">${d.semana.slice(0, 3)}<span>${d.data.slice(8)}</span></button>`).join('');
     $('#filt').innerHTML = FILT.map(([k, n]) => `<button data-filt="${k}" aria-pressed="${k === filtro}">${n}</button>`).join(''); lista();
   } else if (vis === 'festas') {
     const n = agora(), meu = pacote && PACOTES[pacote];
-    $('#v-festas').innerHTML = festas.map((f, k) => `<div class="festa arte c${k}" id="f${k}"><div class="w"><div class="topo"><p>${f.dia.semana}, ${dm(f.dia.data)}<br>${f.hi} ${esc(f.ate)}</p>${fav(f)}</div><h2>${esc(f.t)}</h2><p class="desc">${DESC[k]}</p><span class="bar">${esc(f.bar)}</span>${meu && meu.includes(k) ? ' <span class="bar">No seu pacote</span>' : ''}<ol>${f.atos.map(a => `<li class="${n >= a.ini && n < a.fim ? 'on' : ''}"><span>${a.h}</span>${esc(a.n)}</li>`).join('')}</ol><a class="btn" href="${rota('arena')}" target="_blank" rel="noopener">Como chegar à arena</a></div></div>`).join('')
-      + '<div class="w secreta"><h2>Secret Sunset</h2><p>Um pôr do sol em um cenário secreto da Taíba, incluído em todos os pacotes. Data, horário e local serão revelados em Avisos mais perto da hora.</p></div>';
+    if (!telaProg.abriu) { telaProg.abriu = 1; const p = festas.find(f => n < f.fim); if (p) abertos.add('f-' + p.id); }
+    $('#v-festas').innerHTML = festas.map((f, k) => `<div class="festa" id="f${k}"><details ${ab('f-' + f.id)}><summary><span class="tag"><span>${dm(f.dia.data)}</span><span>${f.dia.semana}</span></span><span class="k">${esc(f.t)}</span><span class="sec">${f.hi} ${esc(f.ate)}${meu && meu.includes(k) ? ', no seu pacote' : ''}</span></summary><div class="dentro"><p>${DESC[k]} ${esc(f.bar)}.</p><ul class="atos">${f.atos.map(a => `<li class="${n >= a.ini && n < a.fim ? 'on' : ''}"><span>${a.h}</span>${esc(a.n)}</li>`).join('')}</ul><a class="lk" href="${rota('arena')}" target="_blank" rel="noopener">Abrir rota para a arena</a></div></details>${fav(f)}</div>`).join('')
+      + '<div class="bl"><h2>Secret Sunset</h2><p class="sec">Um pôr do sol em um cenário secreto da Taíba, incluído em todos os pacotes. Data, horário e local saem em Avisos, mais perto da hora.</p></div>';
   } else {
     const l = [...favs].map(x => porId[x]).filter(Boolean).sort((a, b) => a.ini - b.ini);
     $('#v-agenda').innerHTML = l.length ? `<a class="btn b2" href="api/agenda?ids=${l.map(i => i.id).join(',')}">Pôr no calendário do celular</a><p class="nota">O calendário lembra você 30 minutos antes das atividades e 1 hora antes das festas. Se mudar a agenda, toque de novo.</p>`
       + dias.filter(d => l.some(i => i.dia === d)).map(d => `<p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => { const c = i.hi !== 'Dia' && l.find(o => o !== i && o.hi !== 'Dia' && o.ini < i.fim && i.ini < o.fim); return item(i, c ? 'Coincide com ' + c.t : ''); }).join('')}`).join('')
-      : '<p class="vazio">Sua agenda está vazia. Toque no coração do que você não quer perder, ou diga qual é o seu ingresso e o app coloca as suas festas aqui.</p><button class="btn" data-vis="dias">Ver programação</button><a class="btn b2" href="#ingresso">Escolher meu ingresso</a>';
+      : '<p class="vazio">Toque no coração do que você não quer perder. Se preferir, diga o que comprou e o app traz as suas festas.</p><a class="btn b2" href="#ingresso">Escolher meu ingresso</a>';
   }
 }
 
@@ -138,17 +145,16 @@ function telaProg() {
 function telaIngresso() {
   $('#pacotes').innerHTML = Object.keys(PACOTES).map(p => `<button data-pac="${p}" aria-pressed="${p === pacote}">${p}</button>`).join('');
   const av = pacote === 'Ingresso avulso';
-  $('#minhas').innerHTML = !pacote ? '' : av ? `<p><b>Marque as suas festas:</b></p>${festas.map(f => item(f, '', dm(f.dia.data))).join('')}`
-    : `<p><b>Suas festas, já na agenda:</b></p><ul class="lista">${PACOTES[pacote].map(k => `<li>${dm(festas[k].dia.data)}, ${festas[k].hi}: ${esc(festas[k].t)}</li>`).join('')}</ul>`;
+  $('#minhas').innerHTML = !pacote ? '' : av ? `<p class="sec">Marque as suas festas:</p>${festas.map(f => item(f, '', dm(f.dia.data))).join('')}`
+    : `<p class="sec">Já estão na sua agenda:</p>${PACOTES[pacote].map(k => `<div class="lug"><span>${esc(festas[k].t)}</span><small>${dm(festas[k].dia.data)}, ${festas[k].hi}</small></div>`).join('')}`;
 }
 
 /* Avisos */
 const DEST = { programacao: 'Ver programação', festas: 'Ver festas', agenda: 'Ver minha agenda', ingresso: 'Ver meu ingresso', ajuda: 'Ir para ajuda', mapa: 'Ver mapa' };
-const TIPO = { hoje: 'Hoje', amanha: 'Para amanhã', urgente: 'Urgente', geral: 'Aviso' };
 function badge() { const k = avisos.filter(a => !lidos.has(a.id)).length, b = $('#badge'); b.hidden = !k; b.textContent = k; try { k ? navigator.setAppBadge?.(k) : navigator.clearAppBadge?.(); } catch {} }
 function telaAvisos() {
   avisos.forEach(a => { if (!lidos.has(a.id)) { novos.add(a.id); lidos.add(a.id); } }); gravar('maravilha-lidos', [...lidos]); badge();
-  $('#lavisos').innerHTML = avisos.map(a => `<article class="av ${novos.has(a.id) ? 'novo' : ''}"><span class="tp ${a.tipo}">${TIPO[a.tipo] || 'Aviso'}</span><span class="qd">${dm(iso(a.em))}, ${hhmm(a.em)}</span><h3>${esc(a.titulo)}</h3><p>${esc(a.texto).replace(/\n/g, '<br>')}</p>${DEST[a.ir] ? `<a href="#${a.ir}">${DEST[a.ir]}</a>` : ''}</article>`).join('') || '<p class="vazio">Nenhum aviso por enquanto.</p>';
+  $('#lavisos').innerHTML = avisos.map(a => `<article class="av ${novos.has(a.id) ? 'novo' : ''} ${a.tipo}"><p class="qd">${a.tipo === 'urgente' ? 'Urgente, ' : ''}${rotulo(iso(a.em)).toLowerCase()} às ${hhmm(a.em)}</p><h3>${esc(a.titulo)}</h3><p>${esc(a.texto).replace(/\n/g, '<br>')}</p>${DEST[a.ir] ? `<a class="lk" href="#${a.ir}">${DEST[a.ir]}</a>` : ''}</article>`).join('') || '<p class="vazio">Nenhum aviso por enquanto.</p>';
   $('#navisos').textContent = navigator.onLine === false ? 'Você está sem internet. Estes são os últimos avisos recebidos.' : 'Durante o evento, sai um aviso de manhã sobre o dia e outro no fim da tarde sobre o dia seguinte.';
 }
 async function buscaAvisos() {
@@ -160,19 +166,19 @@ async function buscaAvisos() {
 }
 
 /* Ajuda */
-$('#faq').innerHTML = FAQ.map(([p, r]) => `<details><summary>${p}</summary><p>${r}</p></details>`).join('');
-$('#lugares').innerHTML = Object.entries(LUGARES).map(([k, l]) => `<div class="lug"><div><b>${l[0]}</b><span>${l[1]}</span></div><a href="${rota(k)}" target="_blank" rel="noopener" aria-label="Rota para ${l[0]}">Ver rota</a></div>`).join('');
+$('#faq').innerHTML = FAQ.map(([p, r]) => `<details class="ln"><summary><span>${p}</span>${seta}</summary><div class="dentro"><p class="sec">${r}</p></div></details>`).join('');
+$('#lugares').innerHTML = Object.entries(LUGARES).map(([k, l]) => `<div class="lug"><div>${l[0]}<small>${l[1]}</small></div><a href="${rota(k)}" target="_blank" rel="noopener" aria-label="Rota para ${l[0]}">Ver rota</a></div>`).join('');
 { // mapa ilustrativo a partir das coordenadas reais
   const X = g => 50 + (g + 38.9324598) / .0522752 * 230, Y = l => 40 + (-3.4714616 - l) / .0469449 * 206;
   const P = Object.values(LUGARES).map(l => [X(l[3]), Y(l[2]), l[0]]).sort((a, b) => a[0] - b[0]);
   const costa = 'M10 0 C40 18 66 34 78 62 S100 104 124 118 S176 150 196 178 S262 214 296 232 S340 252 360 256';
   const rot = [[12, 4], [12, 4], [0, 22], [-12, 24], [-10, 26]];
-  $('#mapasvg').innerHTML = `<svg viewBox="0 0 360 300" role="img" aria-label="Mapa ilustrativo: da Lagoa do Kite, ao norte, até a arena das festas, no Morro do Chapéu"><rect width="360" height="300" fill="#008aa4"/><path d="${costa} V300 H0 V0Z" fill="#f9e5cc"/><path d="${costa}" fill="none" stroke="#fdd9a0" stroke-width="9"/><g fill="none" stroke="#b5d3de" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M190 40q14-9 28 0t28 0t28 0t28 0"/><path d="M230 70q14-9 28 0t28 0t28 0"/><path d="M256 130q14-9 28 0t28 0"/></g><text x="214" y="104" fill="#fff" font-size="15" font-weight="700" font-family="Comum">Oceano Atlântico</text>${P.map((p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#c7191b" stroke="#fff" stroke-width="3"/>`).join('')}<g fill="#1d3a44" font-size="13" font-weight="700" font-family="Comum" text-anchor="end">${P.map(p => `<text x="${Math.max(p[0] - 15, 0)}" y="${p[1] + 14}" ${p[0] < 130 ? 'text-anchor="start" ' + `transform="translate(${-Math.max(p[0] - 15, 0) + 10} 12)"` : ''}>${p[2]}</text>`).join('')}</g></svg><p class="nota">Mapa ilustrativo. Para dirigir, use as rotas abaixo.</p>`;
+  $('#mapasvg').innerHTML = `<svg viewBox="0 0 360 300" role="img" aria-label="Mapa ilustrativo: da Lagoa do Kite, ao norte, até a arena das festas, no Morro do Chapéu"><rect width="360" height="300" fill="#b5d3de"/><path d="${costa} V300 H0 V0Z" fill="#f9e5cc"/><path d="${costa}" fill="none" stroke="#ea7450" stroke-width="1.6"/><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M190 40q14-9 28 0t28 0t28 0t28 0"/><path d="M230 70q14-9 28 0t28 0t28 0"/><path d="M256 130q14-9 28 0t28 0"/></g><text x="214" y="104" fill="#264a56" font-size="13" font-family="Comum">Oceano Atlântico</text>${P.map((p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="5.500" fill="#c7191b"/>`).join('')}<g fill="#264a56" font-size="12.500" font-family="Comum" text-anchor="end">${P.map(p => `<text x="${Math.max(p[0] - 15, 0)}" y="${p[1] + 14}" ${p[0] < 130 ? 'text-anchor="start" ' + `transform="translate(${-Math.max(p[0] - 15, 0) + 10} 12)"` : ''}>${p[2]}</text>`).join('')}</g></svg><p class="nota">Mapa ilustrativo. Para dirigir, use as rotas abaixo.</p>`;
 }
 const pintaAss = () => $('#assuntos').innerHTML = ASSUNTOS.map(a => `<button type="button" data-ass="${a}" aria-pressed="${a === assunto}">${a}</button>`).join('');
 const rasc = ler('maravilha-sac', {}); $('#snome').value = rasc.nome || ''; $('#smsg').value = rasc.msg || ''; pintaAss();
 const guardaSac = () => gravar('maravilha-sac', { assunto, nome: $('#snome').value, msg: $('#smsg').value });
-$('#atendimento').addEventListener('input', guardaSac);
+$('#fsac').addEventListener('input', guardaSac);
 function montaSac() {
   const m = $('#smsg').value.trim(); $('#serro').textContent = '';
   if (!assunto) { $('#serro').textContent = 'Escolha um assunto para a gente encaminhar certo.'; return; }
@@ -181,20 +187,21 @@ function montaSac() {
   return `Olá! Vim pelo app do Maravilha.\nAssunto: ${assunto}${n ? '\nNome: ' + n : ''}${pacote ? '\nIngresso: ' + pacote : ''}\n\n${m}`;
 }
 const abre = u => { const a = document.createElement('a'); a.href = u; if (/^http/.test(u)) { a.target = '_blank'; a.rel = 'noopener'; } document.body.append(a); a.click(); a.remove(); };
-$('#atendimento').onsubmit = e => { e.preventDefault(); const t = montaSac(); if (t) abre('https://wa.me/5561996602627?text=' + encodeURIComponent(t)); };
+$('#fsac').onsubmit = e => { e.preventDefault(); const t = montaSac(); if (t) abre('https://wa.me/5561996602627?text=' + encodeURIComponent(t)); };
 $('#smail').onclick = () => { const t = montaSac(); if (t) abre('mailto:contato@reveillonmaravilha.com.br?subject=' + encodeURIComponent('App Maravilha: ' + assunto) + '&body=' + encodeURIComponent(t)); };
 
 /* Navegação: cada endereço leva a uma tela e, se for o caso, a um ponto dela */
-const ROTA = { hoje: ['hoje'], inicio: ['hoje'], programacao: ['programacao', , 'dias'], festas: ['programacao', , 'festas'], noites: ['programacao', , 'festas'], agenda: ['programacao', , 'agenda'], ingresso: ['ingresso'], avisos: ['avisos'], ajuda: ['ajuda'], info: ['ajuda'], mapa: ['ajuda', 'mapa'], vans: ['ajuda', 'vans'], atendimento: ['ajuda', 'atendimento'] };
-const TELA = { hoje: telaHoje, programacao: telaProg, ingresso: telaIngresso, avisos: telaAvisos, ajuda() {} };
+const ROTA = { hoje: ['hoje'], inicio: ['hoje'], programacao: ['programacao', 'dias'], festas: ['programacao', 'festas'], noites: ['programacao', 'festas'], agenda: ['programacao', 'agenda'], ingresso: ['ingresso'], avisos: ['avisos'], ajuda: ['ajuda'], info: ['ajuda'], mapa: ['mapa'], vans: ['vans'], atendimento: ['atendimento'], duvidas: ['duvidas'] };
+const TELA = { hoje: telaHoje, programacao: telaProg, ingresso: telaIngresso, avisos: telaAvisos }, MAE = { mapa: 'ajuda', vans: 'ajuda', atendimento: 'ajuda', duvidas: 'ajuda' };
 function mostra(rolar) {
-  const r = ROTA[location.hash.slice(1)] || ROTA.hoje; if (vista === 'avisos' && r[0] !== 'avisos') novos.clear();
-  vista = r[0]; if (r[2]) vis = r[2];
+  const r = ROTA[location.hash.slice(1)] || ROTA.hoje, mesma = vista === r[0]; if (vista === 'avisos' && r[0] !== 'avisos') novos.clear();
+  vista = r[0]; if (r[1]) vis = r[1];
   $$('main>section').forEach(s => s.classList.toggle('on', s.id === vista));
-  $$('.tabs a').forEach(a => a.hash === '#' + vista ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  TELA[vista]();
-  if (r[1]) requestAnimationFrame(() => $('#' + r[1]).scrollIntoView()); else if (rolar) scrollTo(0, 0);
+  $$('.tabs a').forEach(a => a.hash === '#' + (MAE[vista] || vista) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  TELA[vista]?.();
+  if (rolar) { const y = vista === 'programacao' && mesma ? $('.fixo').previousElementSibling.offsetHeight : 0; scrollTo(0, y ? Math.min(scrollY, y) : 0); }
 }
+const troca = () => document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(() => mostra(true)) : mostra(true);
 const vai = h => location.hash === '#' + h ? mostra(true) : location.hash = h;
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) { mostra(true); return; }
@@ -204,9 +211,9 @@ document.addEventListener('click', e => {
     if (vista === 'programacao' && vis === 'agenda') telaProg(); else $$(`[data-fav="${s.fav}"]`).forEach(x => x.setAttribute('aria-pressed', on));
   }
   if (s.vis) { if ((s.vis === 'dias' ? 'programacao' : s.vis) === location.hash.slice(1)) mostra(true); else location.hash = s.vis === 'dias' ? 'programacao' : s.vis; }
-  if (s.dia) { dia = s.dia; busca = $('#busca').value = ''; telaProg(); const y = $('#v-dias').offsetTop - $('.fixo').offsetHeight; if (scrollY > y) scrollTo(0, y); }
+  if (s.dia) mudaDia(s.dia);
+  if (b.id === 'blupa') { const c = $('#cbusca'); c.hidden = !c.hidden; b.setAttribute('aria-expanded', !c.hidden); if (vis !== 'dias') vai('programacao'); if (c.hidden) { busca = $('#busca').value = ''; telaProg(); } else $('#busca').focus(); }
   if (s.filt) { filtro = s.filt; $$('[data-filt]').forEach(x => x.setAttribute('aria-pressed', x === b)); lista(); }
-  if (s.festa) { vai('festas'); setTimeout(() => { scrollTo(0, $('#f' + s.festa).getBoundingClientRect().top + scrollY - $('.fixo').offsetHeight); }, 80); }
   if (s.pac) {
     const antes = pacote ? PACOTES[pacote].map(k => festas[k].id) : []; const tira = pacote === s.pac;
     antes.forEach(x => favs.delete(x)); pacote = tira ? null : s.pac; if (pacote) PACOTES[pacote].forEach(k => favs.add(festas[k].id));
@@ -215,9 +222,15 @@ document.addEventListener('click', e => {
   if (s.ass) { assunto = s.ass; guardaSac(); pintaAss(); $('#serro').textContent = ''; }
   if (s.sac) { assunto = s.sac; guardaSac(); pintaAss(); vai('atendimento'); }
 });
+function mudaDia(d) { dia = d; busca = $('#busca').value = ''; telaProg(); const y = $('.fixo').previousElementSibling.offsetHeight; if (scrollY > y) scrollTo(0, y); }
+{ // deslizar para os lados troca o dia
+  let x, y; const v = $('#v-dias');
+  v.addEventListener('touchstart', e => { const t = e.touches[0]; x = e.target.closest('.filt,input') || t.clientX < 28 || e.touches.length > 1 ? null : t.clientX; y = t.clientY; }, { passive: true });
+  v.addEventListener('touchend', e => { if (x == null || busca) return; const t = e.changedTouches[0], dx = t.clientX - x, k = dias.findIndex(d => d.data === dia) + (dx < 0 ? 1 : -1); if (Math.abs(dx) > 64 && Math.abs(t.clientY - y) < 44 && dias[k]) mudaDia(dias[k].data); }, { passive: true });
+}
 $('#busca').addEventListener('input', e => { busca = e.target.value; $$('[data-dia]').forEach(b => b.setAttribute('aria-pressed', !busca && b.dataset.dia === dia)); lista(); });
 $('#busca').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-addEventListener('hashchange', () => mostra(true)); mostra(); badge(); buscaAvisos(); buscaClima();
+addEventListener('hashchange', troca); mostra(); badge(); buscaAvisos(); buscaClima();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (vista === 'hoje' || vista === 'programacao') TELA[vista](); buscaAvisos(); buscaClima(); } });
 addEventListener('online', () => { buscaAvisos(); buscaClima(); });
 setInterval(() => { if (document.hidden) return; if (vista === 'hoje') telaHoje(); }, 6e4); setInterval(() => { if (!document.hidden) { buscaAvisos(); buscaClima(); } }, 3e5);

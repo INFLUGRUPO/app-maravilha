@@ -14,3 +14,7 @@ App web instalável (PWA) para o público. Sem senha: **tudo que está aqui é p
     node ferramentas/gerar_programacao.mjs ../painel.influ/painel-influ-github/api/_programacao.js
 
 Deixa de fora o que estiver marcado no painel como restrito ou em validação. Check-in de 26/12, open bar e line-up do Luau estão no começo da ferramenta, conferidos com a página da Zig em 15/12/2026.
+
+## Desenho
+Conceito: um dia na Taíba. O único momento expressivo é o horizonte da tela Hoje, com sol ou lua na posição da hora real. O resto é quieto: areia, petróleo e a linha de onda.
+Kamino só em título de tela e nome de festa. Nada de bloco de cor atrás de cabeçalho, negrito em lista ou cartão dentro de cartão. Detalhes ficam fechados até a pessoa tocar.
