@@ -19,3 +19,5 @@ Deixa de fora o que estiver marcado no painel como restrito ou em validação. C
 ## Desenho
 Conceito: um dia na Taíba. O único momento expressivo é o horizonte da tela Hoje, com sol ou lua na posição da hora real. O resto é quieto: areia, petróleo e a linha de onda.
 Kamino só em título de tela e nome de festa. Nada de bloco de cor atrás de cabeçalho, negrito em lista ou cartão dentro de cartão. Detalhes ficam fechados até a pessoa tocar.
+
+No computador (900 px ou mais) o menu vai para a lateral e o conteúdo abre em grade. `qr.svg` aponta para app-maravilha.vercel.app: gerar de novo se o endereço mudar.

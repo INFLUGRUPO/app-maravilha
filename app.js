@@ -2,6 +2,7 @@
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const sem = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const PC = matchMedia('(min-width:900px)');
 const HORA = 36e5, DIA = 24 * HORA, agora = () => Date.now();
 const base = d => Date.parse(d + 'T00:00:00-03:00');            // a Taíba está em UTC-3 o ano todo
 const iso = t => new Date(t - 3 * HORA).toISOString().slice(0, 10);
@@ -118,12 +119,14 @@ $('#trilho').addEventListener('keydown', e => { const k = { ArrowRight: 1, Arrow
 /* Programação */
 const FILT = [['tudo', 'Tudo'], ['move', 'Yoga e treino'], ['beach', 'Areia'], ['ocean', 'Mar'], ['connect', 'Experiências'], ['festa', 'Festas']];
 const passa = i => filtro === 'tudo' || i.cat === filtro || (filtro === 'festa' && i.cat === 'virada');
+const PER = [['Dia todo', i => i.hi === 'Dia'], ['Manhã', i => +hhmm(i.ini).slice(0, 2) < 12], ['Tarde', i => +hhmm(i.ini).slice(0, 2) < 18], ['Noite', () => true]];
+const periodos = l => { const r = PER.map(() => []); l.forEach(i => r[PER.findIndex(p => p[1](i))].push(i)); return `<div class="cols">${r.map((x, k) => x.length ? `<div class="per"><p class="subt so-pc">${PER[k][0]}</p>${x.map(i => item(i)).join('')}</div>` : '').join('')}</div>`; };
 function lista() {
   const q = sem(busca.trim());
   if (q) {
     const l = todos.filter(i => passa(i) && sem([i.t, i.local, i.info, ...(i.atos || []).map(a => a.n)].join(' ')).includes(q));
-    $('#lista').innerHTML = l.length ? dias.filter(d => l.some(i => i.dia === d)).map(d => `<p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => item(i)).join('')}`).join('') : `<p class="vazio">Nada encontrado para “${esc(busca)}”.</p>`;
-  } else $('#lista').innerHTML = dias.find(d => d.data === dia).itens.filter(passa).map(i => item(i)).join('') || '<p class="vazio">Nada desse tipo neste dia. Escolha outro dia ou toque em Tudo.</p>';
+    $('#lista').innerHTML = l.length ? `<div class="cols">${dias.filter(d => l.some(i => i.dia === d)).map(d => `<div class="per"><p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => item(i)).join('')}</div>`).join('')}</div>` : `<p class="vazio">Nada encontrado para “${esc(busca)}”.</p>`;
+  } else { const l = dias.find(d => d.data === dia).itens.filter(passa); $('#lista').innerHTML = l.length ? periodos(l) : '<p class="vazio">Nada desse tipo neste dia. Escolha outro dia ou toque em Tudo.</p>'; }
 }
 function telaProg() {
   $$('[data-vis]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vis === vis));
@@ -134,13 +137,13 @@ function telaProg() {
     $('#filt').innerHTML = FILT.map(([k, n]) => `<button data-filt="${k}" aria-pressed="${k === filtro}">${n}</button>`).join(''); lista();
   } else if (vis === 'festas') {
     const n = agora(), meu = pacote && PACOTES[pacote];
-    if (!telaProg.abriu) { telaProg.abriu = 1; const p = festas.find(f => n < f.fim); if (p) abertos.add('f-' + p.id); }
+    if (!telaProg.abriu) { telaProg.abriu = 1; const p = festas.find(f => n < f.fim); if (PC.matches) festas.forEach(f => abertos.add('f-' + f.id)); else if (p) abertos.add('f-' + p.id); }
     $('#v-festas').innerHTML = festas.map((f, k) => `<div class="festa" id="f${k}"><details ${ab('f-' + f.id)}><summary><span class="tag"><span>${dm(f.dia.data)}</span><span>${f.dia.semana}</span></span><span class="k">${esc(f.t)}</span><span class="sec">${f.hi} ${esc(f.ate)}${meu && meu.includes(k) ? ', no seu pacote' : ''}</span></summary><div class="dentro"><p>${DESC[k]} ${esc(f.bar)}.</p><ul class="atos">${f.atos.map(a => `<li class="${n >= a.ini && n < a.fim ? 'on' : ''}"><span>${a.h}</span>${esc(a.n)}</li>`).join('')}</ul><a class="lk" href="${rota('arena')}" target="_blank" rel="noopener">Abrir rota para a arena</a></div></details>${fav(f)}</div>`).join('')
       + '<div class="bl"><h2>Secret Sunset</h2><p class="sec">Um pôr do sol em um cenário secreto da Taíba, incluído em todos os pacotes. Data, horário e local saem em Avisos, mais perto da hora.</p></div>';
   } else {
     const l = [...favs].map(x => porId[x]).filter(Boolean).sort((a, b) => a.ini - b.ini);
     $('#v-agenda').innerHTML = l.length ? `<a class="btn b2" href="api/agenda?ids=${l.map(i => i.id).join(',')}">Pôr no calendário do celular</a><p class="nota">O calendário lembra você 30 minutos antes das atividades e 1 hora antes das festas. Se mudar a agenda, toque de novo.</p>`
-      + dias.filter(d => l.some(i => i.dia === d)).map(d => `<p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => { const c = i.hi !== 'Dia' && l.find(o => o !== i && o.hi !== 'Dia' && o.ini < i.fim && i.ini < o.fim); return item(i, c ? 'Coincide com ' + c.t : ''); }).join('')}`).join('')
+      + '<div class="cols">' + dias.filter(d => l.some(i => i.dia === d)).map(d => `<div class="per"><p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => { const c = i.hi !== 'Dia' && l.find(o => o !== i && o.hi !== 'Dia' && o.ini < i.fim && i.ini < o.fim); return item(i, c ? 'Coincide com ' + c.t : ''); }).join('')}</div>`).join('') + '</div>'
       : '<p class="vazio">Toque no coração do que você não quer perder. Se preferir, diga o que comprou e o app traz as suas festas.</p><a class="btn b2" href="#ingresso">Escolher meu ingresso</a>';
   }
 }
@@ -184,7 +187,7 @@ $('#lugares').innerHTML = Object.entries(LUGARES).map(([k, l]) => `<div class="l
   const P = Object.values(LUGARES).map(l => [X(l[3]), Y(l[2]), l[0]]).sort((a, b) => a[0] - b[0]);
   const costa = 'M10 0 C40 18 66 34 78 62 S100 104 124 118 S176 150 196 178 S262 214 296 232 S340 252 360 256';
   const rot = [[12, 4], [12, 4], [0, 22], [-12, 24], [-10, 26]];
-  $('#mapasvg').innerHTML = `<svg viewBox="0 0 360 300" role="img" aria-label="Mapa ilustrativo: da Lagoa do Kite, ao norte, até a arena das festas, no Morro do Chapéu"><rect width="360" height="300" fill="#b5d3de"/><path d="${costa} V300 H0 V0Z" fill="#f9e5cc"/><path d="${costa}" fill="none" stroke="#ea7450" stroke-width="1.6"/><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M190 40q14-9 28 0t28 0t28 0t28 0"/><path d="M230 70q14-9 28 0t28 0t28 0"/><path d="M256 130q14-9 28 0t28 0"/></g><text x="214" y="104" fill="#264a56" font-size="13" font-family="Comum">Oceano Atlântico</text>${P.map((p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="5.500" fill="#c7191b"/>`).join('')}<g fill="#264a56" font-size="12.500" font-family="Comum" text-anchor="end">${P.map(p => `<text x="${Math.max(p[0] - 15, 0)}" y="${p[1] + 14}" ${p[0] < 130 ? 'text-anchor="start" ' + `transform="translate(${-Math.max(p[0] - 15, 0) + 10} 12)"` : ''}>${p[2]}</text>`).join('')}</g></svg><p class="nota">Mapa ilustrativo. Para dirigir, use as rotas abaixo.</p>`;
+  $('#mapasvg').innerHTML = `<svg viewBox="0 0 360 300" role="img" aria-label="Mapa ilustrativo: da Lagoa do Kite, ao norte, até a arena das festas, no Morro do Chapéu"><rect width="360" height="300" fill="#b5d3de"/><path d="${costa} V300 H0 V0Z" fill="#f9e5cc"/><path d="${costa}" fill="none" stroke="#ea7450" stroke-width="1.6"/><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M190 40q14-9 28 0t28 0t28 0t28 0"/><path d="M230 70q14-9 28 0t28 0t28 0"/><path d="M256 130q14-9 28 0t28 0"/></g><text x="214" y="104" fill="#264a56" font-size="13" font-family="Comum">Oceano Atlântico</text>${P.map((p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="5.500" fill="#c7191b"/>`).join('')}<g fill="#264a56" font-size="12.500" font-family="Comum" text-anchor="end">${P.map(p => `<text x="${Math.max(p[0] - 15, 0)}" y="${p[1] + 14}" ${p[0] < 130 ? 'text-anchor="start" ' + `transform="translate(${-Math.max(p[0] - 15, 0) + 10} 12)"` : ''}>${p[2]}</text>`).join('')}</g></svg><p class="nota">Mapa ilustrativo. Para dirigir, use as rotas da lista.</p>`;
 }
 const pintaAss = () => $('#assuntos').innerHTML = ASSUNTOS.map(a => `<button type="button" data-ass="${a}" aria-pressed="${a === assunto}">${a}</button>`).join('');
 const rasc = ler('maravilha-sac', {}); $('#snome').value = rasc.nome || ''; $('#smsg').value = rasc.msg || ''; pintaAss();
@@ -223,7 +226,7 @@ document.addEventListener('click', e => {
   }
   if (s.vis) { if ((s.vis === 'dias' ? 'programacao' : s.vis) === location.hash.slice(1)) mostra(true); else location.hash = s.vis === 'dias' ? 'programacao' : s.vis; }
   if (b.id === 'clima') { const d = $('#cl-d'); d.hidden = !d.hidden; b.setAttribute('aria-expanded', !d.hidden); }
-  if (s.festa) { telaProg.abriu = 1; festas.forEach((f, k) => abertos[k === +s.festa ? 'add' : 'delete']('f-' + f.id)); vai('festas'); setTimeout(() => scrollTo(0, $('#f' + s.festa).getBoundingClientRect().top + scrollY - $('.fixo').offsetHeight), 260); }
+  if (s.festa) { telaProg.abriu = 1; festas.forEach((f, k) => abertos[PC.matches || k === +s.festa ? 'add' : 'delete']('f-' + f.id)); vai('festas'); setTimeout(() => PC.matches ? $('#f' + s.festa + ' summary').focus() : scrollTo(0, $('#f' + s.festa).getBoundingClientRect().top + scrollY - $('.fixo').offsetHeight), 260); }
   if (s.dia) mudaDia(s.dia);
   if (b.id === 'blupa') { const c = $('#cbusca'); c.hidden = !c.hidden; b.setAttribute('aria-expanded', !c.hidden); if (vis !== 'dias') vai('programacao'); if (c.hidden) { busca = $('#busca').value = ''; telaProg(); } else $('#busca').focus(); }
   if (s.gf) { gf = s.gf; telaGuia(); $('#guia [aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' }); scrollTo(0, 0); }
