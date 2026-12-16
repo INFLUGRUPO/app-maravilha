@@ -1,11 +1,11 @@
 /* Réveillon Maravilha. Conceito: um dia na Taíba.
-   Um só momento expressivo, o horizonte da tela Hoje. O resto é quieto: areia, petróleo e uma linha de onda.
+   Um só momento expressivo, o horizonte da tela Hoje. O resto é quente e calmo: o creme da IDV, petróleo e uma linha de onda.
    Kamino aparece só no título da tela e no nome das festas; todo o resto é Comum Sans. */
 @font-face{font-family:Kamino;font-display:swap;src:url(fonts/kamino.woff2)}
 @font-face{font-family:Comum;font-weight:400;font-display:swap;src:url(fonts/comum-regular.woff2)}
 @font-face{font-family:Comum;font-weight:700;font-display:swap;src:url(fonts/comum-bold.woff2)}
 :root{color-scheme:light dark;
---areia:light-dark(#fdf7ee,#17323b);--areia2:light-dark(#f9ecd9,#1f3f4a);--petr:light-dark(#264a56,#f6e9d6);--petr2:light-dark(#58717a,#a9c0c7);--fio:light-dark(#ecdfcb,#2f515c);--acao:light-dark(#c7191b,#ff9387);--onda:#ea7450;--g:22px}
+--areia:light-dark(#fae8d2,#17323b);--areia2:light-dark(#f5d7b8,#1f3f4a);--praia:light-dark(#fbd5b9,#17323b);--petr:light-dark(#264a56,#f6e9d6);--petr2:light-dark(#4b636c,#a9c0c7);--fio:light-dark(#ebcfae,#2f515c);--acao:light-dark(#c7191b,#ff9387);--onda:#ea7450;--g:22px}
 *{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--areia);color:var(--petr);font:400 15px/1.5 Comum,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ul,ol,fieldset{margin:0;padding:0;border:0;font-weight:400}ul,ol{list-style:none}b{font-weight:700}
@@ -21,16 +21,32 @@ main>section{display:none}main>section.on{display:block}[hidden]{display:none!im
 .lk{display:inline-block;padding:11px 0}
 
 /* Horizonte */
-.cena{position:relative;height:clamp(330px,50svh,430px);overflow:hidden;color:#fdf3e4;background:linear-gradient(var(--c1),var(--c2) 38%,var(--c3) 62%)}
+.cena{position:relative;height:clamp(350px,52svh,450px);overflow:hidden;color:#fdf3e4;background:linear-gradient(var(--c1),var(--c2) 38%,var(--c3) 62%)}
 .cena.dia{--c1:#86c3d1;--c2:#b5d3de;--c3:#f9e5cc;--mar:#007f97;--topo:#264a56}.cena.manha{--c1:#b5d3de;--c2:#f9e5cc;--c3:#ffb9a6;--mar:#0b7c91;--topo:#264a56}
 .cena.tarde{--c1:#ea7450;--c2:#ff9387;--c3:#fdc98e;--mar:#1f6475;--topo:#fff3e2}.cena.noite{--c1:#122b34;--c2:#1f414d;--c3:#3a6270;--mar:#163842;--topo:#f9e5cc}
 .astro{position:absolute;left:var(--x);top:var(--y);width:104px;height:104px;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#fde04a,#fdc163 45%,#ff9f84 100%)}
 .noite .astro{width:58px;height:58px;background:#f9e5cc;box-shadow:0 0 60px 14px #f9e5cc33}
 .mar{position:absolute;left:0;bottom:-1px;width:200%;height:45%;color:var(--mar);stroke:none;fill:currentColor;animation:mar 18s linear infinite}@keyframes mar{to{transform:translateX(-50%)}}
 .mar path+path{fill:none;stroke:#fdf3e4;stroke-width:1.4;opacity:.3;vector-effect:non-scaling-stroke}
-.cena .w{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(env(safe-area-inset-top) + 20px);padding-bottom:26px}
+.cena .w{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-top:calc(env(safe-area-inset-top) + 20px);padding-bottom:62px}
+.praia{position:absolute;left:0;bottom:-1px;width:100%;height:48px;stroke:none;fill:var(--praia)}.praia path+path{fill:none;stroke:#fdf3e4;stroke-width:1.6;opacity:.75;vector-effect:non-scaling-stroke}
+#hoje{background:linear-gradient(var(--praia) 0 450px,var(--areia) 900px)}
 .logo{width:112px;height:60px;background:var(--topo);-webkit-mask:url(logo.svg) left top/contain no-repeat;mask:url(logo.svg) left top/contain no-repeat}
 .cena h1{font-size:33px;line-height:1.6;overflow-wrap:anywhere}.cena p{font-size:15px}
+
+/* mosaico: a composição de elementos do manual, em três tons quentes */
+.mosaico{display:grid;grid-template-columns:1.12fr 1fr;grid-auto-rows:118px;gap:10px;padding:6px 0 12px;color:#264a56}.mosaico .dentro{grid-column:1/-1;grid-row:3;color:var(--petr);padding:14px 2px 6px}.mosaico:has(.dentro:not([hidden])){grid-template-rows:118px 118px auto}
+.tj{position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:14px 16px;text-align:left;text-decoration:none;line-height:1.3;border-radius:4px}.tj>*{position:relative}.tj small{display:block;font-size:13px;line-height:1.35;margin-top:2px}
+.tj::before{content:"";position:absolute}
+.ting{grid-row:span 2;border-radius:4px 4px 4px 44px;padding-left:22px;background:linear-gradient(165deg,#ffa995,#fdbf86 75%,#fdd089);font-size:17px}.ting::before{width:150px;height:130px;right:0;top:20px;background:#fff0dc;opacity:.85;-webkit-mask:url(folhas.svg) right top/contain no-repeat;mask:url(folhas.svg) right top/contain no-repeat}
+.tcli{background:#b5d3de;border-radius:4px 44px 4px 4px}.tcli::before{inset:0 0 0 45%;background:#a2c6d3;-webkit-mask:url(ondas.svg) center/100% 130%;mask:url(ondas.svg) center/100% 130%}.tcli svg{position:absolute;right:20px;top:16px;width:26px;height:26px}.tcli .gr{display:block;font-weight:400;font-size:26px;line-height:1.15}.tcli span{font-size:14px}.tcli:disabled{cursor:default}
+.tmap{background:#f2a487;font-size:15px}.tmap::before{width:104px;height:104px;right:-8px;top:-14px;background:#ee9272;-webkit-mask:url(espiral.svg) center/contain no-repeat;mask:url(espiral.svg) center/contain no-repeat}
+
+/* cinco noites */
+.trilho{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:12px max(var(--g),calc(50vw - 278px)) 4px;scroll-padding:0 max(var(--g),calc(50vw - 278px))}
+.cartaz{position:relative;overflow:hidden;flex:0 0 152px;height:196px;scroll-snap-align:start;border-radius:4px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;font-size:13px;background:var(--f);color:var(--t)}.cartaz>*{position:relative}.cartaz .k{font-size:22px;line-height:1.62}
+.cartaz::before{content:"";position:absolute;right:0;top:34px;width:112px;height:112px;background:var(--a);-webkit-mask:var(--m) right center/contain no-repeat;mask:var(--m) right center/contain no-repeat}
+.c0{--f:#ee8763;--a:#f5a788;--t:#2b1a14;--m:url(espiral.svg)}.c1{--f:#b9191b;--a:#cf3a34;--t:#fff0e0;--m:url(folhas.svg)}.c2{--f:#00768d;--a:#2a91a5;--t:#fff0e0;--m:url(ondas.svg)}.c3{--f:#ffab9f;--a:#fdc5b4;--t:#2b1a14;--m:url(coral.svg)}.c4{--f:#264a56;--a:#3c6470;--t:#f9e5cc;--m:url(espiral.svg)}
 
 /* linhas: o padrão de quase todo o app */
 .ln{border-bottom:1px solid var(--fio)}.ln>summary,a.ln{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:12px 0;text-decoration:none;text-align:left;cursor:pointer;list-style:none}
@@ -40,7 +56,7 @@ summary::-webkit-details-marker{display:none}.ln svg{flex:none;width:22px;height
 
 /* tempo */
 .dentro .cl-i{display:flex;gap:28px}.dentro .cl-i li{padding:0;font-size:13px;color:var(--petr2)}.cl-i li::before,.cl-s li::before{display:none}.cl-i b{display:block;font-weight:400;font-size:15px;color:var(--petr)}
-.dentro .cl-s{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:13px;margin-top:18px}.dentro .cl-s li{display:grid;justify-items:center;align-content:start;padding:0}.ln .cl-s svg{width:24px;height:24px;margin:6px 0 4px;color:var(--petr)}.cl-s b{font-weight:400;font-size:15px}.cl-s span,.cl-s small{color:var(--petr2);font-size:13px}
+.dentro .cl-s{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;font-size:13px;margin-top:18px}.dentro .cl-s li{display:grid;justify-items:center;align-content:start;padding:0}.cl-s svg{width:24px;height:24px;margin:6px 0 4px;color:var(--petr)}.cl-s b{font-weight:400;font-size:15px}.cl-s span,.cl-s small{color:var(--petr2);font-size:13px}
 
 /* atividade */
 .it{display:grid;grid-template-columns:50px 1fr 44px;gap:10px;border-bottom:1px solid var(--fio);align-items:start}.it:last-child{border:0}

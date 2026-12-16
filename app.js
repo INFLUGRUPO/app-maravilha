@@ -76,12 +76,13 @@ function telaHoje() {
   $('#agora').innerHTML = ja.length ? `<div class="bl"><h2>${ja.every(i => i.hi === 'Dia') ? 'Hoje na Taíba' : 'Agora'}</h2>${ja.map(i => item(i)).join('')}</div>` : '';
   $('#tprox').textContent = !prox.length ? 'A semana acabou' : n < dias[0].itens[0].ini ? 'Os primeiros momentos' : 'A seguir';
   $('#prox').innerHTML = prox.slice(0, 3).map(i => item(i, '', rotulo(i.dia.data))).join('');
+  const kf = festas.findIndex(f => n < f.fim); if (kf > 0 && !telaHoje.rolou) { telaHoje.rolou = 1; requestAnimationFrame(() => { const t = $('#trilho'); t.scrollLeft = t.children[kf].offsetLeft - t.children[0].offsetLeft; }); }
   telaClima(); $('#bmala').hidden = n > PRIMEIRA + DIA;
 }
 
 /* Clima: guarda a última previsão para abrir sem sinal; some se tiver mais de 12 horas */
 let clima = ler('maravilha-clima', null);
-const CEU = { sol: 'Céu aberto', parcial: 'Sol entre nuvens', nuvem: 'Nublado', chuva: 'Chuva', pancada: 'Sol com pancadas de chuva', raio: 'Chuva com raios' };
+const CEU = { sol: 'Céu aberto', parcial: 'Sol entre nuvens', nuvem: 'Nublado', chuva: 'Chuva', pancada: 'Sol e pancadas', raio: 'Chuva com raios' };
 const num = x => String(x).replace('.', ',');
 function porDoSol(d) { // cálculo astronômico para a Taíba (3,50° S, 38,91° O)
   const n = (base(d) - base(d.slice(0, 4) + '-01-01')) / DIA + 1, g = 2 * Math.PI / 365 * (n - 1 + .25);
@@ -91,12 +92,12 @@ function porDoSol(d) { // cálculo astronômico para a Taíba (3,50° S, 38,91°
   return hhmm(base(d) + (720 - 4 * (-38.909 - ha) - eq - 180) * 6e4);
 }
 function telaClima() {
-  const n = agora(), bom = clima && clima.agora && n - clima.em <= 12 * HORA && n <= FIM + DIA; $('#clima').hidden = !bom; if (!bom) return;
+  const n = agora(), bom = clima && clima.agora && n - clima.em <= 12 * HORA && n <= FIM + DIA; $('#clima').disabled = !bom; if (!bom) { $('#cl-d').hidden = true; $('#cl-r').innerHTML = 'Tempo na Taíba<small>Sem previsão agora</small>'; return; }
   const a = clima.agora, velho = n - clima.em > 3 * HORA, h = iso(n), ds = clima.dias.filter(d => d.data > h);
   const ceu = a.ic === 'parcial' && a.noite ? 'Poucas nuvens' : a.ic === 'sol' && a.noite ? 'Céu limpo' : CEU[a.ic] || '';
   const dica = velho ? '' : a.ic === 'raio' ? 'Há previsão de raios. Saia do mar e da areia aberta.' : a.ic === 'chuva' ? 'Leve capa e proteja o celular.' : a.uv >= 6 ? 'Sol muito forte agora. Reforce o protetor e beba água.' : a.vento >= 30 ? 'Vento forte na praia. Prenda chapéu e canga.' : '';
   $('#cl-ic').setAttribute('href', '#t-' + (velho ? 'parcial' : a.noite && /sol|parcial/.test(a.ic) ? 'lua' : a.ic || 'sol'));
-  $('#cl-r').innerHTML = velho ? `Tempo na Taíba<small>Previsão das ${hhmm(clima.em)}</small>` : `${a.t}° na Taíba<small>${ceu}, vento de ${a.vento} km/h</small>`;
+  $('#cl-r').innerHTML = velho ? `Tempo na Taíba<small>Previsão das ${hhmm(clima.em)}</small>` : `<b class="gr">${a.t}°</b>${ceu}<small>Vento de ${a.vento} km/h</small>`;
   $('#cl-d').innerHTML = `${dica ? `<p>${dica}</p>` : ''}<ul class="cl-i"><li>Pôr do sol<b>${porDoSol(h)}</b></li>${velho || a.noite ? '' : `<li>Índice UV<b>${a.uv}</b></li>`}</ul>
   <ul class="cl-s">${ds.map(d => `<li>${new Date(base(d.data) + 12 * HORA).toLocaleDateString('pt-BR', { weekday: 'short', timeZone: 'America/Fortaleza' }).replace('.', '')}<svg role="img" aria-label="${CEU[d.ic]}"><use href="#t-${d.ic}"/></svg><b>${d.max}°</b><span>${d.min}°</span><small>${d.chuva >= .5 ? num(Math.round(d.chuva)) : 0} mm</small></li>`).join('')}</ul>
   <p class="sec">Previsão: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a></p>`;
@@ -110,6 +111,9 @@ $('#mala').classList.add('mala');
 const contaMala = () => $('#nmala').textContent = feito.size ? `${feito.size} de ${MALA.length} prontos` : 'O que não pode faltar na mala';
 $('#mala').innerHTML = MALA.map(([t, d], k) => `<label><input type="checkbox" data-mala="${k}" ${feito.has(k) ? 'checked' : ''}><span>${t}</span></label>`).join(''); contaMala();
 $('#mala').onchange = e => { const k = +e.target.dataset.mala; e.target.checked ? feito.add(k) : feito.delete(k); gravar('maravilha-mala', [...feito]); contaMala(); };
+
+$('#trilho').innerHTML = festas.map((f, k) => `<button class="cartaz c${k}" data-festa="${k}"><span>${f.dia.semana}, ${dm(f.dia.data)}</span><span class="k">${esc(f.t)}</span></button>`).join('');
+$('#trilho').addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); $('#trilho').scrollBy({ left: k * 162, behavior: 'smooth' }); } });
 
 /* Programação */
 const FILT = [['tudo', 'Tudo'], ['move', 'Yoga e treino'], ['beach', 'Areia'], ['ocean', 'Mar'], ['connect', 'Experiências'], ['festa', 'Festas']];
@@ -211,6 +215,8 @@ document.addEventListener('click', e => {
     if (vista === 'programacao' && vis === 'agenda') telaProg(); else $$(`[data-fav="${s.fav}"]`).forEach(x => x.setAttribute('aria-pressed', on));
   }
   if (s.vis) { if ((s.vis === 'dias' ? 'programacao' : s.vis) === location.hash.slice(1)) mostra(true); else location.hash = s.vis === 'dias' ? 'programacao' : s.vis; }
+  if (b.id === 'clima') { const d = $('#cl-d'); d.hidden = !d.hidden; b.setAttribute('aria-expanded', !d.hidden); }
+  if (s.festa) { telaProg.abriu = 1; festas.forEach((f, k) => abertos[k === +s.festa ? 'add' : 'delete']('f-' + f.id)); vai('festas'); setTimeout(() => scrollTo(0, $('#f' + s.festa).getBoundingClientRect().top + scrollY - $('.fixo').offsetHeight), 260); }
   if (s.dia) mudaDia(s.dia);
   if (b.id === 'blupa') { const c = $('#cbusca'); c.hidden = !c.hidden; b.setAttribute('aria-expanded', !c.hidden); if (vis !== 'dias') vai('programacao'); if (c.hidden) { busca = $('#busca').value = ''; telaProg(); } else $('#busca').focus(); }
   if (s.filt) { filtro = s.filt; $$('[data-filt]').forEach(x => x.setAttribute('aria-pressed', x === b)); lista(); }

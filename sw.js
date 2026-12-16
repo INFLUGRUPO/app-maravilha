@@ -1,5 +1,5 @@
 // Busca a versão nova quando há internet; sem sinal (ou com sinal lento), abre a última salva.
-const C='maravilha-v4', A=['./','estilo.css','app.js','dados.js','logo.svg','espiral.svg','folhas.svg','coral.svg','ondas.svg','icon-192.png','fonts/kamino.woff2','fonts/comum-regular.woff2','fonts/comum-bold.woff2'];
+const C='maravilha-v5', A=['./','estilo.css','app.js','dados.js','logo.svg','espiral.svg','folhas.svg','coral.svg','ondas.svg','icon-192.png','fonts/kamino.woff2','fonts/comum-regular.woff2','fonts/comum-bold.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(A.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('maravilha-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
