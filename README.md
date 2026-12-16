@@ -6,6 +6,7 @@ App web instalável (PWA) para o público. Sem senha: **tudo que está aqui é p
 - `dados.js` e `api/_dados.json`: programação pública, gerada. Não editar à mão.
 - `api/avisos.js`: lê a planilha "Avisos do App Maravilha 2027" (precisa estar como "qualquer pessoa com o link pode ver"). Se não abrir, usa `api/_avisos.json`. Só devolve avisos cuja hora já passou.
 - `api/agenda.js`: gera o arquivo de calendário com lembretes.
+- `api/clima.js`: previsão do tempo na Taíba (MET Norway, crédito obrigatório na tela).
 - `sw.js`: funcionamento sem internet. Ao mudar a lista de arquivos, subir o número em `C`.
 - `fonts/kamino.woff2`: Kamino (Jayanth Nune, livre) com os acentos do português desenhados para este app. Comum Sans: licença OFL.
 

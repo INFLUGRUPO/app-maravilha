@@ -35,6 +35,13 @@ main>section{display:none}main>section.on{display:block}[hidden]{display:none!im
 .cartaz.arte::before{background:var(--arte);width:150px;height:170px;right:0;top:44px}
 .mala label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--lin)}.mala input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:2px solid var(--ac);border-radius:8px;display:grid;place-items:center}.mala input:checked{background:var(--ac)}.mala input:checked::after{content:"";width:6px;height:12px;border:solid var(--bg);border-width:0 3px 3px 0;rotate:45deg;margin-top:-3px}.mala :checked+span{color:var(--ink2)}.mala b{display:block}
 
+/* clima */
+.clima{margin-top:14px;padding:16px 18px 12px;border-radius:16px;background:light-dark(#b5d3de,#1b4654);color:light-dark(#17313a,#eaf4f7)}
+.cl-a{display:flex;align-items:center;gap:14px}.cl-a>svg{width:46px;height:46px;flex:none}.cl-a .k{font-size:42px;line-height:1.6}.cl-a h2{font-size:21px;line-height:1.6}.cl-a p{line-height:1.3;font-weight:700}
+.cl-i{display:flex;flex-wrap:wrap;gap:6px 24px;list-style:none;margin-top:8px;font-size:14px}.cl-i b{display:block;font-size:17px;line-height:1.3}.cl-d{margin-top:10px;font-weight:700;font-size:15px}
+.cl-s{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;list-style:none;margin-top:14px;padding-top:12px;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);text-align:center;font-size:14px;line-height:1.35}.cl-s li{display:grid;justify-items:center;align-content:start}.cl-s svg{width:28px;height:28px;margin:4px 0}.cl-s b{font-size:17px}.cl-s small{font-size:13px;line-height:1.2;margin-top:3px}
+.cl-f{font-size:13px;margin-top:10px}.cl-f a{color:inherit}
+
 /* cabeçalhos */
 .cab{position:relative;overflow:hidden;color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 0 14px}
 .cab h1{position:relative;z-index:1}.cab::after{content:"";position:absolute;right:0;top:env(safe-area-inset-top);width:150px;height:170px;background:var(--arte);-webkit-mask:var(--m) right top/contain no-repeat;mask:var(--m) right top/contain no-repeat;opacity:.6}
