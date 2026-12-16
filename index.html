@@ -1,186 +1,116 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Réveillon Maravilha</title>
-<meta name="claude:search" content="Aplicativo do público do Réveillon Maravilha 2027, na Praia da Taíba. Mostra a programação por dia, as cinco noites com line-up, o que está acontecendo agora, uma agenda pessoal de favoritos e informações úteis. Visual de app de festival com sol, ondas e cores da marca.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#264A56">
-<meta name="description" content="Programação, line-up e informações do Réveillon Maravilha 2027, na Praia da Taíba, Ceará.">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maravilha">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#C7191B">
+<meta name="description" content="Programação, festas, avisos e atendimento do Réveillon Maravilha 2027, na Praia da Taíba, Ceará.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Maravilha">
+<meta property="og:title" content="Réveillon Maravilha 2027"><meta property="og:description" content="O guia da sua semana na Taíba."><meta property="og:image" content="https://app-maravilha.vercel.app/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
-<style>
-@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2)}
-@font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2)}
-@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2)}
-@font-face{font-family:Shoulders;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2)}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#12262d);--ink:light-dark(#17313a,#fdf3e4);--ink2:light-dark(#4b626a,#b3c8cf);--lin:light-dark(#d5e3e8,#2d4a54);--sel:light-dark(#264a56,#f9e5cc);--selt:light-dark(#fff,#17313a);--verm:light-dark(#c7191b,#ff9387)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;padding-bottom:84px}
-h1,h2,h3,p{margin:0}h1,h2,.dsp{font-family:Shoulders,"Arial Narrow",sans-serif;font-weight:800;line-height:1.02;text-wrap:balance}
-h2{font-size:34px}h3{font-size:18px;line-height:1.25;font-weight:700}
-.w{max-width:680px;margin:auto;padding:0 20px}
-button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #ea7450;outline-offset:2px}
-main>section{display:none}main>section.on{display:block}
-.btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:10px 22px;border-radius:12px;background:#c7191b;color:#fff;font-weight:700;font-size:17px;text-decoration:none;border:0}
-.cab{background:#264a56;color:#fff;padding:26px 0 22px}.cab h1{font-size:42px}.cab p{color:#cfe0e6;margin-top:6px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+<link rel="preload" href="fonts/kamino.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/comum-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head><body>
 <main>
-<section id="inicio">
-<style>
-.hero{background:#264a56;color:#fff6e4;position:relative;overflow:hidden;padding:0 0 74px}
-.sol{position:relative;width:min(104vw,480px);aspect-ratio:1;margin:-64px 0 0 50%;translate:-50% 0;display:grid;place-items:center}.sol::before{content:"";position:absolute;inset:0;background:#ff9387;mask:url(maravilha-sun.png) center/contain no-repeat;-webkit-mask:url(maravilha-sun.png) center/contain no-repeat;animation:g 160s linear infinite}
-@keyframes g{to{rotate:360deg}}
-.hero .w{position:relative;text-align:center}.logo{width:45%;position:relative}
-.conta{font-size:54px;margin-top:10px}.hero p{font-size:18px;margin-top:4px}
-.onda{position:absolute;left:0;right:0;bottom:10px;height:54px;background:url(maravilha-waves.png) 0 0/auto 54px repeat-x;opacity:.85}
-.bloco{padding:30px 0 4px}.bloco h2{margin-bottom:14px}
-.ing{margin-top:18px}
-</style>
-<div class="hero"><div class="sol"><img class="logo" src="logo.svg" alt="Réveillon Maravilha 2027, Taíba, Ceará"></div><div class="w"><h1 class="conta" id="conta">27/12 a 02/01</h1><p id="sub">27/12 a 02/01 · Praia da Taíba, Ceará</p></div><div class="onda"></div></div>
-<div class="w"><div id="agora"></div>
-<a class="btn ing" href="https://zig.tickets/eventos/reveillon-maravilha-2027" target="_blank" rel="noopener">Comprar ingressos na Zig</a></div>
-<style>
-.trilho{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(20px,calc(50vw - 320px)) 10px;scroll-padding:0 max(20px,calc(50vw - 320px));scrollbar-width:none}
-.noite{flex:0 0 min(72vw,270px);scroll-snap-align:start;min-height:260px;border-radius:16px;padding:20px;display:flex;flex-direction:column;border:0;text-align:left}
-.noite .dsp{font-size:40px;margin:2px 0 auto}.noite b{font-size:17px;line-height:1.35;margin-top:22px}
-.c0{background:#ea7450;color:#17262c}.c1{background:#c7191b;color:#fff}.c2{background:#00728a;color:#fff}.c3{background:#ff9387;color:#17262c}.c4{background:#264a56;color:#fff6e4}
-</style>
-<div class="bloco"><div class="w"><h2>Cinco noites</h2></div><div class="trilho" id="trilho" tabindex="0" aria-label="As cinco noites"></div></div>
-<div class="bloco"><div class="w"><h2 id="ttdia">Para começar</h2><div id="hoje"></div></div></div>
+
+<section id="hoje">
+  <div class="hero">
+    <img class="logo" src="logo.svg" alt="Réveillon Maravilha 2027, Taíba, Ceará">
+    <div class="disco"><p id="c1"></p><h1 id="c2">27/12</h1><p id="c3"></p></div>
+  </div>
+  <div class="w">
+    <nav class="atalhos" aria-label="Atalhos">
+      <a href="#ingresso"><svg><use href="#i-ing"/></svg>Meu ingresso</a>
+      <a href="#mapa"><svg><use href="#i-map"/></svg>Mapa</a>
+      <a href="#vans"><svg><use href="#i-van"/></svg>Vans</a>
+      <a href="#atendimento"><svg><use href="#i-sac"/></svg>Atendimento</a>
+    </nav>
+    <div id="agora"></div>
+    <div id="destaque"></div>
+  </div>
+  <div class="bl"><div class="w tit"><h2>As festas</h2><a href="#festas">Ver line-up</a></div><div class="trilho" id="trilho" tabindex="0" aria-label="As cinco festas"></div></div>
+  <div class="w">
+    <div class="bl"><h2 id="tprox">A seguir</h2><div id="prox"></div></div>
+    <div class="bl" id="bmala"><h2>Antes de sair de casa</h2><div id="mala"></div></div>
+    <div class="bl instala" id="instala" hidden><h2>Deixe o Maravilha na tela do celular</h2><p id="instxt"></p><button class="btn" id="binst" hidden>Instalar o app</button></div>
+  </div>
 </section>
 
 <section id="programacao">
-<style>
-.dias{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--lin)}
-.dias .w{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding-block:10px}
-.dias button{border:0;background:none;border-radius:12px;padding:6px 0;font-size:13px;line-height:1.2}.dias .dsp{display:block;font-size:26px}
-.dias [aria-pressed=true],.filt [aria-pressed=true]{background:var(--sel);color:var(--selt)}
-.filt{display:flex;flex-wrap:wrap;gap:8px;padding-block:16px 4px}.filt button{border:1px solid var(--lin);background:none;border-radius:99px;min-height:44px;padding:6px 16px;font-size:15px;font-weight:500}
-.it{display:grid;grid-template-columns:62px 1fr 44px;gap:12px;padding:16px 0;border-bottom:1px solid var(--lin);align-items:start}
-.it:last-child{border:0}.hr{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.3}.hr small{display:block;font-weight:400;font-size:14px;color:var(--ink2)}
-.it p{font-size:15px;color:var(--ink2);margin-top:3px}.it .ja{color:var(--verm);font-weight:700}
-.fav{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;padding:0;margin-top:-8px;color:var(--verm)}.fav svg{width:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.fav[aria-pressed=true] svg{fill:currentColor}
-.atos{margin-top:6px;font-size:15px}
-.vazio{padding:34px 0;color:var(--ink2)}.nota{font-size:14px;color:var(--ink2);padding:16px 0 26px}
-</style>
-<div class="cab"><div class="w"><h1>Programação</h1><p>Toque no coração para montar a sua agenda.</p></div></div>
-<div class="dias"><div class="w" id="dias" role="group" aria-label="Escolha o dia"></div></div>
-<div class="w"><div class="filt" id="filt" role="group" aria-label="Tipo de atividade"></div><div id="lista"></div><p class="nota">As atividades no mar dependem de vento, ondulação e maré. Horários sujeitos a alteração.</p></div>
+  <div class="cab azul ondas"><div class="w"><h1>Programação</h1></div></div>
+  <div class="fixo"><div class="w">
+    <div class="seg" role="group" aria-label="Visão"><button data-vis="dias">Por dia</button><button data-vis="festas">Festas</button><button data-vis="agenda">Minha agenda</button></div>
+    <div class="dias" id="dias" role="group" aria-label="Escolha o dia"></div>
+  </div></div>
+  <div id="v-dias" class="w">
+    <label class="busca"><svg><use href="#i-lupa"/></svg><input id="busca" type="search" placeholder="Buscar yoga, surf, Bhaskar" aria-label="Buscar na programação" autocomplete="off"></label>
+    <div class="filt" id="filt" role="group" aria-label="Tipo de atividade"></div>
+    <div id="lista"></div>
+    <p class="nota">As atividades no mar dependem de vento, ondulação e maré. Horários sujeitos a alteração.</p>
+  </div>
+  <div id="v-festas"></div>
+  <div id="v-agenda" class="w"></div>
 </section>
 
-<section id="noites">
-<style>
-.festa{padding:34px 0 38px}.festa h2{font-size:54px}.festa .top{display:flex;justify-content:space-between;align-items:start;gap:10px}.festa .fav{color:inherit;margin:2px 0}
-.festa ol{list-style:none;margin:20px 0 0;padding:0}.festa li{display:grid;grid-template-columns:66px 1fr;gap:10px;padding:9px 0;border-top:1px solid color-mix(in srgb,currentColor 30%,transparent);font-size:20px;font-weight:700;line-height:1.3}.festa li span{font-weight:500;font-size:17px;padding-top:2px}
-.festa li.on::after{content:"no palco agora";grid-column:2;font-size:14px}
-</style>
-<div class="cab"><div class="w"><h1>Line-up</h1><p>Arena Réveillon Maravilha, de 27 a 31 de dezembro.</p></div></div><div id="festas"></div>
+<section id="ingresso">
+  <div class="cab laranja espiral"><div class="w"><h1>Meu ingresso</h1></div></div>
+  <div class="w">
+    <div class="bilhete"><p>O QR code que vale na entrada fica na sua conta da Zig.</p>
+      <a class="btn" href="https://zig.tickets/meus-ingressos" target="_blank" rel="noopener">Abrir meus ingressos na Zig</a>
+      <p class="lojas">Tem o app da Zig? <a href="https://apps.apple.com/br/app/zig/id1154643255" target="_blank" rel="noopener">iPhone</a><a href="https://play.google.com/store/apps/details?id=com.cubostecnologia.zigcliente" target="_blank" rel="noopener">Android</a></p></div>
+    <div class="bl"><h2>Como encontrar</h2><ol class="passos"><li>Entre na Zig com a mesma conta usada na compra.</li><li>Toque em <b>Meus ingressos</b> e depois em <b>Ver ingressos</b>.</li><li>Na entrada, mostre o QR code direto da Zig. Segundo a Zig, print de tela pode falhar.</li></ol>
+      <p class="aviso-c">O sinal na Taíba pode oscilar. Abra o ingresso na Zig antes de sair da hospedagem.</p></div>
+    <div class="bl"><h2>Qual é o seu?</h2><p>Escolha o que você comprou e o app coloca as suas festas na agenda.</p><div id="pacotes" class="opc"></div><div id="minhas"></div></div>
+    <div class="bl"><h2>Não achou o ingresso?</h2><ul class="lista"><li>Confira se entrou com outro e-mail, Google ou Facebook.</li><li>Veja se a compra aparece como <b>Confirmada</b>. Pagamento em análise ainda não gera ingresso.</li><li>Se alguém comprou ou transferiu para você, confirme com a pessoa qual conta recebeu.</li></ul><button class="btn b2" data-sac="Ingresso">Pedir ajuda com o ingresso</button></div>
+    <div class="bl"><h2>Pulseira</h2><p>A retirada é no check-in, no concierge da Vila Maravilha, a partir de 26/12. Leve documento com foto e o ingresso. O horário de atendimento será confirmado em Avisos.</p></div>
+    <div class="bl"><h2>Ainda não comprou?</h2><a class="btn b2" href="https://zig.tickets/evento/reveillon-maravilha-2027" target="_blank" rel="noopener">Comprar na Zig</a></div>
+  </div>
 </section>
 
-<section id="agenda"><div class="cab"><div class="w"><h1>Minha agenda</h1><p>Fica salva só neste celular.</p></div></div><div class="w" id="minha"></div></section>
+<section id="avisos">
+  <div class="cab petroleo coral"><div class="w"><h1>Avisos</h1></div></div>
+  <div class="w"><div id="lavisos"></div><p class="nota" id="navisos"></p></div>
+</section>
 
-<section id="info">
-<style>.inf{padding:24px 0;border-bottom:1px solid var(--lin)}.inf:last-child{border:0}.inf h2{font-size:28px;margin-bottom:8px}.inf a:not(.btn){color:var(--verm);font-weight:700;display:inline-block;padding:10px 0}.tel{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.tel div{font-size:14px;line-height:1.3}.tel b{display:block;font-size:40px}.breve{color:var(--ink2)}.inf ul{margin:0;padding-left:20px}</style>
-<div class="cab"><div class="w"><h1>Informações</h1><p>O que saber antes e durante o evento.</p></div></div>
-<div class="w">
-<div class="inf"><h2>Como chegar</h2><p>A Praia da Taíba fica em São Gonçalo do Amarante, no Ceará, a cerca de 1h30 de Fortaleza.</p><a href="https://www.google.com/maps/search/?api=1&query=Praia+da+Ta%C3%ADba%2C+S%C3%A3o+Gon%C3%A7alo+do+Amarante+CE" target="_blank" rel="noopener">Abrir a Taíba no mapa</a></div>
-<div class="inf"><h2>Emergência</h2><div class="tel"><div><b class="dsp">192</b>SAMU</div><div><b class="dsp">193</b>Bombeiros</div><div><b class="dsp">190</b>Polícia Militar</div></div></div>
-<div class="inf"><h2>Ingressos</h2><p>A venda é feita pela Zig.</p><a class="btn" style="margin-top:12px" href="https://zig.tickets/eventos/reveillon-maravilha-2027" target="_blank" rel="noopener">Comprar ingressos na Zig</a></div>
-<div class="inf"><h2>Ter o app na tela inicial</h2><ul><li><b>iPhone:</b> no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</li><li><b>Android:</b> no Chrome, abra o menu e toque em Adicionar à tela inicial.</li></ul></div>
-<div class="inf breve"><h2>Em breve</h2><p>Mapa do evento, transfer, retirada de pulseira, regras de entrada, praça de alimentação, parceiros e canal de atendimento.</p></div>
-</div></section>
+<section id="ajuda">
+  <div class="cab salmao folhas"><div class="w"><h1>Ajuda</h1></div></div>
+  <div class="w">
+    <form class="sac" id="atendimento" novalidate>
+      <h2>Fale com a gente</h2>
+      <fieldset><legend>Sobre o quê?</legend><div class="opc" id="assuntos"></div></fieldset>
+      <label for="snome">Seu nome</label><input id="snome" autocomplete="name" maxlength="80">
+      <label for="smsg">Sua mensagem</label><textarea id="smsg" rows="4" maxlength="1200"></textarea>
+      <p class="erro" id="serro" role="alert"></p>
+      <button class="btn" type="submit">Enviar pelo WhatsApp</button><button class="btn b2" type="button" id="smail">Enviar por e-mail</button>
+      <p class="nota">A mensagem abre pronta no WhatsApp ou no seu e-mail. Falta só tocar em enviar lá. Não mande senha nem dados de cartão.</p>
+    </form>
+    <div class="sos"><h2>Emergência</h2><a href="tel:192"><b>192</b>SAMU</a><a href="tel:193"><b>193</b>Bombeiros</a><a href="tel:190"><b>190</b>Polícia</a></div>
+    <div class="bl" id="mapa"><h2>Mapa</h2><div id="mapasvg"></div><div id="lugares"></div><a class="btn b2" href="https://www.google.com/maps/d/viewer?mid=1j7xB8d58UsDA4_sfXlMDIfqfCDddtAY" target="_blank" rel="noopener">Abrir o mapa completo</a></div>
+    <div class="bl" id="vans"><h2>Vans do Maravilha</h2><p>Serviço pago, só para clientes do evento, com rotas e paradas fixas na cidade.</p><ul class="lista"><li><b>Durante o dia:</b> das 7h às 17h.</li><li><b>Nas festas:</b> de 1 hora antes do início até 1 hora depois do fim.</li><li><b>Onde comprar:</b> no concierge da Vila Maravilha, no check-in.</li></ul><button class="btn b2" data-sac="Transporte">Perguntar sobre as vans</button></div>
+    <div class="bl"><h2>Dúvidas frequentes</h2><div id="faq"></div></div>
+    <div class="bl redes"><h2>Siga o Maravilha</h2><a href="https://www.instagram.com/reveillonmaravilha/" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@reveillonmaravilhace" target="_blank" rel="noopener">TikTok</a><a href="https://open.spotify.com/playlist/2GWS85gZFZxaw66hOXiz1z" target="_blank" rel="noopener">Playlist</a><a href="https://www.reveillonmaravilha.com.br" target="_blank" rel="noopener">Site oficial</a></div>
+  </div>
+</section>
 </main>
 
-<style>
-.tabs{position:fixed;inset:auto 0 0;z-index:9;background:var(--bg);border-top:1px solid var(--lin);padding-bottom:env(safe-area-inset-bottom)}
-.tabs div{max-width:680px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr)}
-.tabs a{display:grid;justify-items:center;gap:3px;padding:10px 0 8px;font-size:13px;font-weight:500;color:var(--ink2);text-decoration:none;line-height:1.2}
-.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tabs [aria-current]{color:var(--verm);font-weight:700}
-</style>
 <nav class="tabs" aria-label="Seções"><div>
-<a href="#inicio"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>Início</a>
-<a href="#programacao"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>Dias</a>
-<a href="#noites"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Line-up</a>
-<a href="#agenda"><svg viewBox="0 0 24 24"><path d="M12 20.5S3 15.2 3 8.9A4.9 4.9 0 0 1 12 6.200a4.900 4.900 0 0 1 9 2.700c0 6.300-9 11.600-9 11.600z"/></svg>Agenda</a>
-<a href="#info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/></svg>Info</a>
+<a href="#hoje"><svg><use href="#i-sol"/></svg>Hoje</a>
+<a href="#programacao"><svg><use href="#i-cal"/></svg>Programação</a>
+<a href="#ingresso"><svg><use href="#i-ing"/></svg>Ingresso</a>
+<a href="#avisos"><svg><use href="#i-sino"/></svg>Avisos<i id="badge" hidden></i></a>
+<a href="#ajuda"><svg><use href="#i-sac"/></svg>Ajuda</a>
 </div></nav>
+<div id="toast" role="status"></div>
 
-<script src="dados.js"></script>
-<script>
-{
-const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const MIN=6e4, HORA=60*MIN, base=d=>Date.parse(d+'T00:00:00-03:00'); // a Taíba está em UTC-3, sem horário de verão
-const dias=window.MARAVILHA.dias, todos=[];
-for(const d of dias){ for(const i of d.itens){
-  const t=[...i.h.matchAll(/(\d\d):(\d\d)/g)].map(m=>(m[1]*60+ +m[2])*MIN), z=base(d.data);
-  i.dia=d; i.ini=z+t[0]; let f=t.at(-1);
-  if(!/–/.test(i.h)) f+= HORA; else if(f<=t[0]) f+=24*HORA;
-  i.fim=z+f; i.hi=i.h.match(/\d\d:\d\d/)[0];
-  i.ate=/A partir/.test(i.h)?'em diante':i.h.slice(i.h.indexOf(i.hi)+5).replace(/^–/,'até ').trim();
-  if(i.line){ i.atos=i.line.map(([h,n])=>{const [a,b]=h.split('h');let m=a*60+ +(b||0); if(a<12) m+=1440; return {h:a+':'+(b||'00'),n,ini:z+m*MIN}}); i.atos.forEach((a,k)=>a.fim=i.atos[k+1]?.ini??i.fim) }
-  todos.push(i);
-} d.itens.sort((a,b)=>a.ini-b.ini) }
-const festas=todos.filter(i=>i.line), porId=Object.fromEntries(todos.map(i=>[i.id,i]));
-const dm=d=>d.slice(8)+'/'+d.slice(5,7), agora=()=>Date.now();
-const hojeISO=()=>new Date(agora()-3*HORA).toISOString().slice(0,10);
-
-let favs=new Set; try{favs=new Set(JSON.parse(localStorage.getItem('maravilha-favs')||'[]'))}catch{}
-const salva=()=>{try{localStorage.setItem('maravilha-favs',JSON.stringify([...favs]))}catch{}};
-const FILT=[['tudo','Tudo'],['move','Yoga e treino'],['beach','Areia'],['ocean','Mar'],['connect','Experiências'],['festa','Festas']];
-let dia=dias.some(d=>d.data===hojeISO())?hojeISO():dias[0].data, filtro='tudo';
-
-const cor=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3 15.200 3 8.900A4.900 4.900 0 0 1 12 6.200a4.900 4.900 0 0 1 9 2.700c0 6.300-9 11.600-9 11.600z"/></svg>`;
-const fav=i=>`<button class="fav" data-fav="${i.id}" aria-pressed="${favs.has(i.id)}" aria-label="Salvar ${esc(i.t)} na agenda">${cor}</button>`;
-const item=(i,av='')=>{const n=agora(),ja=n>=i.ini&&n<i.fim;
-  return `<div class="it"><div class="hr">${i.hi}<small>${esc(i.ate)}</small></div><div><h3>${esc(i.t)}</h3><p>${ja?'<span class="ja">Agora</span> · ':''}${esc(i.local)}</p>${i.info?`<p>${esc(i.info)}</p>`:''}${i.atos?`<div class="atos">${i.atos.map(a=>esc(a.n)).join(' · ')}</div>`:''}${av?`<p class="ja">${esc(av)}</p>`:''}</div>${fav(i)}</div>`};
-
-function inicio(){
-  const n=agora(), h=hojeISO(), falta=Math.round((base(dias[0].data)-base(h))/(24*HORA)), fim=Math.max(...todos.map(i=>i.fim));
-  const virada=base('2027-01-01');
-  $('#conta').textContent=falta>1?`Faltam ${falta} dias`:falta===1?'É amanhã':n>fim?'Até a próxima':h==='2026-12-31'?'Hoje tem virada':n>=virada&&h==='2027-01-01'?'Feliz 2027':'A vida é uma maravilha';
-  $('#sub').textContent='27/12 a 02/01 · Praia da Taíba, Ceará';
-  const ja=todos.filter(i=>n>=i.ini&&n<i.fim), prox=todos.filter(i=>i.ini>n).sort((a,b)=>a.ini-b.ini);
-  $('#agora').innerHTML=ja.length?`<div class="bloco"><h2>Acontecendo agora</h2>${ja.map(i=>item(i)).join('')}</div>`:'';
-  $('#ttdia').textContent=falta>0?'Para começar, 27/12':prox.length?'A seguir':'Obrigado por vir';
-  $('#hoje').innerHTML=prox.slice(0,4).map(i=>item(i)).join('');
-}
-function progr(){
-  $('#dias').innerHTML=dias.map(d=>`<button data-dia="${d.data}" aria-pressed="${d.data===dia}">${d.semana.slice(0,3)}<span class="dsp">${d.data.slice(8)}</span></button>`).join('');
-  $('#filt').innerHTML=FILT.map(([k,n])=>`<button data-filt="${k}" aria-pressed="${k===filtro}">${n}</button>`).join('');
-  const l=dias.find(d=>d.data===dia).itens.filter(i=>filtro==='tudo'||i.cat===filtro||(filtro==='festa'&&i.cat==='virada'));
-  $('#lista').innerHTML=l.map(i=>item(i)).join('')||'<p class="vazio">Nada desse tipo neste dia. Escolha outro dia ou volte para Tudo.</p>';
-}
-function noites(){
-  const n=agora();
-  $('#festas').innerHTML=festas.map((f,k)=>`<div class="festa c${k}" id="f${k}"><div class="w"><div class="top"><div><p>${f.dia.semana}, ${dm(f.dia.data)} · ${f.hi} ${esc(f.ate)}</p><h2>${esc(f.t)}</h2></div>${fav(f)}</div><ol>${f.atos.map(a=>`<li class="${n>=a.ini&&n<a.fim?'on':''}"><span>${a.h}</span>${esc(a.n)}</li>`).join('')}</ol></div></div>`).join('');
-}
-function agenda(){
-  const l=[...favs].map(x=>porId[x]).filter(Boolean).sort((a,b)=>a.ini-b.ini);
-  $('#minha').innerHTML=l.length?dias.filter(d=>l.some(i=>i.dia===d)).map(d=>`<div class="bloco"><h2>${d.semana}, ${dm(d.data)}</h2>${l.filter(i=>i.dia===d).map(i=>{const c=l.find(o=>o!==i&&o.ini<i.fim&&i.ini<o.fim);return item(i,c?'Coincide com '+c.t:'')}).join('')}</div>`).join('')
-  :'<p class="vazio">Sua agenda está vazia. Toque no coração das atividades e festas que você não quer perder.</p><a class="btn" href="#programacao">Ver programação</a>';
-}
-const VISTAS={inicio,programacao:progr,noites,agenda,info(){}};
-let vista='inicio';
-function mostra(rolar){
-  const h=location.hash.slice(1); const troca=VISTAS[h]?h:'inicio'; const mudou=troca!==vista; vista=troca;
-  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('on',s.id===vista));
-  document.querySelectorAll('.tabs a').forEach(a=>a.hash==='#'+vista?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  VISTAS[vista](); if(rolar&&mudou) scrollTo(0,0);
-}
-$('#trilho').innerHTML=festas.map((f,k)=>`<button class="noite c${k}" data-noite="${k}"><span>${f.dia.semana}, ${dm(f.dia.data)}</span><span class="dsp">${esc(f.t)}</span><b>${f.atos.map(a=>esc(a.n)).join(', ')}</b></button>`).join('');
-document.addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b) return; const s=b.dataset;
-  if(s.fav){ favs.has(s.fav)?favs.delete(s.fav):favs.add(s.fav); salva();
-    if(vista==='agenda') agenda(); else document.querySelectorAll(`[data-fav="${s.fav}"]`).forEach(x=>x.setAttribute('aria-pressed',favs.has(s.fav))) }
-  if(s.dia){dia=s.dia;progr()} if(s.filt){filtro=s.filt;progr()}
-  if(s.noite){location.hash='noites';setTimeout(()=>$('#f'+s.noite).scrollIntoView(),60)}
-});
-$('#trilho').addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();$('#trilho').scrollBy({left:k*282,behavior:'smooth'})}});
-addEventListener('hashchange',()=>mostra(true)); mostra();
-document.addEventListener('visibilitychange',()=>document.hidden||mostra());
-setInterval(()=>{if(vista==='inicio'||vista==='noites')VISTAS[vista]()},MIN);
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
-</script></body></html>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.600 6.400 19 5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v5M16 2v5"/></symbol>
+<symbol id="i-ing" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM14 6v2M14 11v2M14 16v2"/></symbol>
+<symbol id="i-sino" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></symbol>
+<symbol id="i-sac" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 11h.1M12 11h.1M16 11h.1"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21s7-6.500 7-11.500a7 7 0 0 0-14 0C5 14.500 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
+<symbol id="i-van" viewBox="0 0 24 24"><path d="M2 17V7a1 1 0 0 1 1-1h12l5 5.500 2 1V17zM2 11.500h18M9 6v5.500M15 6v5.500"/><circle cx="7" cy="17.500" r="2"/><circle cx="17" cy="17.500" r="2"/></symbol>
+<symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-cor" viewBox="0 0 24 24"><path d="M12 20.500S3 15.200 3 8.900A4.900 4.900 0 0 1 12 6.200a4.900 4.900 0 0 1 9 2.700c0 6.300-9 11.600-9 11.600z"/></symbol>
+</defs></svg>
+<script src="dados.js"></script><script src="app.js"></script>
+</body></html>

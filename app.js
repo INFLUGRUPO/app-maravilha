@@ -1,0 +1,208 @@
+{
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const sem = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const HORA = 36e5, DIA = 24 * HORA, agora = () => Date.now();
+const base = d => Date.parse(d + 'T00:00:00-03:00');            // a Taíba está em UTC-3 o ano todo
+const iso = t => new Date(t - 3 * HORA).toISOString().slice(0, 10);
+const hhmm = t => new Date(t - 3 * HORA).toISOString().slice(11, 16), dm = d => d.slice(8, 10) + '/' + d.slice(5, 7);
+const ler = (k, p) => { try { return JSON.parse(localStorage.getItem(k)) ?? p; } catch { return p; } };
+const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const ic = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+
+const dias = window.MARAVILHA.dias, todos = dias.flatMap(d => d.itens.map(i => Object.assign(i, { dia: d })));
+const porId = Object.fromEntries(todos.map(i => [i.id, i])), festas = todos.filter(i => i.atos);
+const FIM = Math.max(...todos.map(i => i.fim)), PRIMEIRA = festas[0].ini;
+const DESC = ['Um luau à beira-mar, música brasileira e o Assado da Taíba para abrir os cinco dias de festa.', 'Diferentes sons do Brasil na mesma pista.', 'A música eletrônica assume a noite e leva o Maravilha do vento à pista.', 'O último pôr do sol antes da virada tem samba.', 'Todo mundo se encontra para atravessar a virada junto.'];
+const LUGARES = {
+  arena: ['Arena das festas', 'As cinco festas, no Morro do Chapéu', -3.5184065, -38.8801846],
+  quadras: ['Jungle Gym e quadras', 'Treinos, futevôlei e beach tennis', -3.5148253, -38.8868052],
+  beach: ['Beach Club Maravilha', 'No Ventaya, das 8h às 18h', -3.5049304, -38.9089831],
+  hotel: ['Vila Marola', 'Hotel oficial', -3.4889649, -38.9235756],
+  lagoa: ['Lagoa do Kite', 'Água lisa para aprender e treinar', -3.4714616, -38.9324598]
+};
+const rota = k => `https://www.google.com/maps/dir/?api=1&destination=${LUGARES[k][2]},${LUGARES[k][3]}`;
+const PACOTES = { 'Maravilha Experience': [0, 1, 2, 3, 4], 'GoKite by Duotone': [0, 1, 2, 3, 4], 'Pacote Mar': [0, 2, 4], 'Pacote Vento': [1, 3, 4], 'Ingresso avulso': [] };
+const ASSUNTOS = ['Ingresso', 'Pulseira', 'Transporte', 'Esporte e wellness', 'Achados e perdidos', 'Acessibilidade', 'Outro assunto'];
+const MALA = [['Documento com foto', 'Confira antes de sair, todos os dias.'], ['Ingresso aberto na Zig', 'Deixe a sua conta conectada no celular.'], ['Ida e volta combinadas', 'O movimento para o litoral aumenta no fim do ano.'], ['Protetor, óculos e chapéu', 'A semana é de sol forte.'], ['Garrafa de água', 'Sol, esporte e cinco festas pedem hidratação.'], ['Roupas leves e chinelo', 'A Taíba continua sendo praia quando a pista começa.'], ['Equipamento de esporte', 'Se for usar o seu. O evento não se responsabiliza por danos ou perdas.']];
+const FAQ = [
+  ['Como chego à Taíba?', 'A Taíba fica a cerca de 75 km do aeroporto de Fortaleza, entre 1h15 e 1h30 de carro. Dá para ir de carro próprio, alugado ou transfer contratado. O trajeto até a Taíba não está incluído nos ingressos.'],
+  ['Preciso de carro durante a semana?', 'Ajuda bastante. Aplicativos de transporte podem não ter carros na vila. O Maravilha tem vans pagas com rotas fixas, e o concierge indica táxi, buggy e quadriciclo.'],
+  ['Quais festas têm open bar?', 'Alma Brasileira (28/12), Brisa (29/12) e Réveillon Maravilha (31/12) têm open bar premium. No Luau Uaradei (27/12) e no Samba & Mar (30/12) o bar tem consumo à parte.'],
+  ['Menor de 18 anos pode entrar?', 'O evento é para maiores de 18. Menores entram só com pai, mãe ou responsável legal. Avós e irmãos maiores de 18 também podem acompanhar, com autorização dos pais. Menores de 12 não pagam, mas precisam de cortesia nominal emitida antes pela organização, sujeita à disponibilidade. A partir de 12 anos completos, o ingresso é pago. Valem as regras do Juízo da Infância e da Juventude de São Gonçalo do Amarante.'],
+  ['As atividades de esporte e wellness estão incluídas?', 'As atividades da programação estão incluídas nos pacotes. As aulas de kitesurf são pagas à parte, exceto no pacote GoKite by Duotone. Algumas pedem inscrição prévia, indicada em cada atividade.'],
+  ['Como faço a inscrição prévia?', 'Fale com o nosso atendimento, no começo desta página, e diga a atividade e o dia.'],
+  ['Posso levar o meu equipamento?', 'Pode. A organização não se responsabiliza por danos, perdas ou extravios.'],
+  ['O ingresso é transferível? E se eu precisar cancelar?', 'O ingresso é pessoal e intransferível. O cancelamento é pedido direto à Zig, em até 7 dias úteis após a compra, e não é aceito nas 48 horas antes do início do evento, em 26/12.'],
+  ['O que tem na vila?', 'Mercados, farmácias, restaurantes, lojas e serviços essenciais. No fim do ano a vila enche, então resolva compras e reservas cedo.'],
+  ['O app funciona sem internet?', 'A programação, a sua agenda e as informações abrem sem sinal depois do primeiro acesso. Avisos novos, mapa completo e ingresso precisam de internet.']
+];
+
+let favs = new Set(ler('maravilha-favs', [])), vis = 'dias', filtro = 'tudo', busca = '', vista = '';
+let pacote = ler('maravilha-pacote', null), avisos = ler('maravilha-avisos', []), lidos = new Set(ler('maravilha-lidos', [])), novos = new Set(), assunto = ler('maravilha-sac', {}).assunto || '';
+const hoje0 = iso(agora()); let dia = dias.some(d => d.data === hoje0) ? hoje0 : dias[1].data;
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
+
+const fav = i => `<button class="fav" data-fav="${i.id}" aria-pressed="${favs.has(i.id)}" aria-label="Salvar ${esc(i.t)} na agenda">${ic('cor')}</button>`;
+const item = (i, av = '', quando = '') => {
+  const n = agora(), ja = n >= i.ini && n < i.fim && i.hi !== 'Dia';
+  const loc = i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener" aria-label="${esc(i.local)}, abrir rota">${esc(i.local)}</a>` : esc(i.local);
+  return `<div class="it"><div class="hr">${i.hi}<small>${esc(i.ate)}</small></div><div><h3>${esc(i.t)}</h3><p>${ja ? '<span class="ja">Agora</span> · ' : quando ? `<b>${quando}</b> · ` : ''}${loc}</p>${i.info ? `<p>${esc(i.info)}</p>` : ''}${i.atos ? `<p>${i.atos.map(a => esc(a.n)).join(', ')}</p>` : ''}${av ? `<p class="ja">${esc(av)}</p>` : ''}</div>${fav(i)}</div>`;
+};
+const rotulo = d => { const k = Math.round((base(d) - base(iso(agora()))) / DIA); return k === 0 ? 'Hoje' : k === 1 ? 'Amanhã' : dm(d); };
+
+/* Hoje */
+function telaHoje() {
+  const n = agora(), h = iso(n), falta = Math.round((base(dias[1].data) - base(h)) / DIA), noite = festas.find(f => n >= f.ini && n < f.fim) || festas.find(f => n < f.ini && iso(f.ini) === h);
+  let a, b, c;
+  if (falta > 1) [a, b, c] = ['Faltam', falta + ' dias', 'para a primeira festa'];
+  else if (falta === 1) [a, b, c] = ['O Maravilha', 'Começa', 'amanhã, na Taíba'];
+  else if (noite) [a, b, c] = n >= noite.ini ? ['Acontecendo agora', noite.t, 'até ' + hhmm(noite.fim)] : ['Hoje tem', noite.t, 'às ' + noite.hi];
+  else if (n > FIM) [a, b, c] = ['A vida é uma', 'Maravilha', 'Obrigado por viver essa semana'];
+  else if (h === '2027-01-01') [a, b, c] = ['Que seja', 'Feliz 2027', 'com o pé na areia'];
+  else [a, b, c] = ['A vida é uma', 'Maravilha', 'Beach Club das 8h às 18h'];
+  $('#c1').textContent = a; $('#c2').textContent = b; $('#c3').textContent = c; $('#c2').className = b.length > 9 ? 'm' : '';
+  const u = avisos[0];
+  $('#destaque').innerHTML = u ? `<a href="#avisos"><span>${u.tipo === 'urgente' ? 'Aviso urgente' : 'Último aviso'}</span><b>${esc(u.titulo)}</b><p>${esc(u.texto.length > 130 ? u.texto.slice(0, 127).replace(/\s\S*$/, '') + '…' : u.texto)}</p></a>` : '';
+  const ja = todos.filter(i => i.hi === 'Dia' ? i.dia.data === h && n < i.fim : n >= i.ini && n < i.fim), prox = todos.filter(i => i.ini > n).sort((x, y) => x.ini - y.ini);
+  const ato = noite && noite.atos.find(t => n >= t.ini && n < t.fim);
+  $('#agora').innerHTML = ja.length ? `<div class="bl"><h2>${ja.every(i => i.hi === 'Dia') ? 'Hoje na Taíba' : 'Acontecendo agora'}</h2>${ja.map(i => item(i, i === noite && ato ? 'No palco: ' + ato.n : '')).join('')}</div>` : '';
+  $('#tprox').textContent = !prox.length ? 'Até a próxima' : n < dias[0].itens[0].ini ? 'Para começar' : 'A seguir';
+  $('#prox').innerHTML = prox.length ? prox.slice(0, 4).map(i => item(i, '', rotulo(i.dia.data))).join('') : '<p>A semana acabou. Obrigado por viver o Maravilha com a gente.</p>';
+  $('#bmala').hidden = n > PRIMEIRA + DIA;
+  const k = festas.findIndex(f => n < f.fim); if (k > 0 && !telaHoje.rolou) { telaHoje.rolou = 1; requestAnimationFrame(() => { const t = $('#trilho'); t.scrollLeft = t.children[k].offsetLeft - t.children[0].offsetLeft; }); }
+}
+const feito = new Set(ler('maravilha-mala', []));
+$('#mala').className = 'mala';
+$('#mala').innerHTML = MALA.map(([t, d], k) => `<label><input type="checkbox" data-mala="${k}" ${feito.has(k) ? 'checked' : ''}><span><b>${t}</b>${d}</span></label>`).join('');
+$('#mala').onchange = e => { const k = +e.target.dataset.mala; e.target.checked ? feito.add(k) : feito.delete(k); gravar('maravilha-mala', [...feito]); };
+$('#trilho').innerHTML = festas.map((f, k) => `<button class="cartaz arte c${k}" data-festa="${k}"><span>${f.dia.semana}, ${dm(f.dia.data)}</span><span class="k">${esc(f.t)}</span><small>${f.atos.map(a => esc(a.n)).join(', ')}</small></button>`).join('');
+$('#trilho').addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); $('#trilho').scrollBy({ left: k * 252, behavior: 'smooth' }); } });
+
+/* Programação */
+const FILT = [['tudo', 'Tudo'], ['move', 'Yoga e treino'], ['beach', 'Areia'], ['ocean', 'Mar'], ['connect', 'Experiências'], ['festa', 'Festas']];
+const passa = i => filtro === 'tudo' || i.cat === filtro || (filtro === 'festa' && i.cat === 'virada');
+function lista() {
+  const q = sem(busca.trim());
+  if (q) {
+    const l = todos.filter(i => passa(i) && sem([i.t, i.local, i.info, ...(i.atos || []).map(a => a.n)].join(' ')).includes(q));
+    $('#lista').innerHTML = l.length ? dias.filter(d => l.some(i => i.dia === d)).map(d => `<p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => item(i)).join('')}`).join('') : `<p class="vazio">Nada encontrado para “${esc(busca)}”.</p>`;
+  } else $('#lista').innerHTML = dias.find(d => d.data === dia).itens.filter(passa).map(i => item(i)).join('') || '<p class="vazio">Nada desse tipo neste dia. Escolha outro dia ou toque em Tudo.</p>';
+}
+function telaProg() {
+  $$('[data-vis]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vis === vis));
+  for (const v of ['dias', 'festas', 'agenda']) $('#v-' + v).hidden = v !== vis;
+  $('#dias').hidden = vis !== 'dias';
+  if (vis === 'dias') {
+    $('#dias').innerHTML = dias.map(d => `<button data-dia="${d.data}" aria-label="${d.semana}, ${dm(d.data)}" aria-pressed="${d.data === dia && !busca}">${d.semana.slice(0, 3)}<span class="k">${d.data.slice(8)}</span></button>`).join('');
+    $('#filt').innerHTML = FILT.map(([k, n]) => `<button data-filt="${k}" aria-pressed="${k === filtro}">${n}</button>`).join(''); lista();
+  } else if (vis === 'festas') {
+    const n = agora(), meu = pacote && PACOTES[pacote];
+    $('#v-festas').innerHTML = festas.map((f, k) => `<div class="festa arte c${k}" id="f${k}"><div class="w"><div class="topo"><p>${f.dia.semana}, ${dm(f.dia.data)}<br>${f.hi} ${esc(f.ate)}</p>${fav(f)}</div><h2>${esc(f.t)}</h2><p class="desc">${DESC[k]}</p><span class="bar">${esc(f.bar)}</span>${meu && meu.includes(k) ? ' <span class="bar">No seu pacote</span>' : ''}<ol>${f.atos.map(a => `<li class="${n >= a.ini && n < a.fim ? 'on' : ''}"><span>${a.h}</span>${esc(a.n)}</li>`).join('')}</ol><a class="btn" href="${rota('arena')}" target="_blank" rel="noopener">Como chegar à arena</a></div></div>`).join('')
+      + '<div class="w secreta"><h2>Secret Sunset</h2><p>Um pôr do sol em um cenário secreto da Taíba, incluído em todos os pacotes. Data, horário e local serão revelados em Avisos mais perto da hora.</p></div>';
+  } else {
+    const l = [...favs].map(x => porId[x]).filter(Boolean).sort((a, b) => a.ini - b.ini);
+    $('#v-agenda').innerHTML = l.length ? `<a class="btn b2" href="api/agenda?ids=${l.map(i => i.id).join(',')}">Pôr no calendário do celular</a><p class="nota">O calendário lembra você 30 minutos antes das atividades e 1 hora antes das festas. Se mudar a agenda, toque de novo.</p>`
+      + dias.filter(d => l.some(i => i.dia === d)).map(d => `<p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => { const c = i.hi !== 'Dia' && l.find(o => o !== i && o.hi !== 'Dia' && o.ini < i.fim && i.ini < o.fim); return item(i, c ? 'Coincide com ' + c.t : ''); }).join('')}`).join('')
+      : '<p class="vazio">Sua agenda está vazia. Toque no coração do que você não quer perder, ou diga qual é o seu ingresso e o app coloca as suas festas aqui.</p><button class="btn" data-vis="dias">Ver programação</button><a class="btn b2" href="#ingresso">Escolher meu ingresso</a>';
+  }
+}
+
+/* Ingresso */
+function telaIngresso() {
+  $('#pacotes').innerHTML = Object.keys(PACOTES).map(p => `<button data-pac="${p}" aria-pressed="${p === pacote}">${p}</button>`).join('');
+  const av = pacote === 'Ingresso avulso';
+  $('#minhas').innerHTML = !pacote ? '' : av ? `<p><b>Marque as suas festas:</b></p>${festas.map(f => item(f, '', dm(f.dia.data))).join('')}`
+    : `<p><b>Suas festas, já na agenda:</b></p><ul class="lista">${PACOTES[pacote].map(k => `<li>${dm(festas[k].dia.data)}, ${festas[k].hi}: ${esc(festas[k].t)}</li>`).join('')}</ul>`;
+}
+
+/* Avisos */
+const DEST = { programacao: 'Ver programação', festas: 'Ver festas', agenda: 'Ver minha agenda', ingresso: 'Ver meu ingresso', ajuda: 'Ir para ajuda', mapa: 'Ver mapa' };
+const TIPO = { hoje: 'Hoje', amanha: 'Para amanhã', urgente: 'Urgente', geral: 'Aviso' };
+function badge() { const k = avisos.filter(a => !lidos.has(a.id)).length, b = $('#badge'); b.hidden = !k; b.textContent = k; try { k ? navigator.setAppBadge?.(k) : navigator.clearAppBadge?.(); } catch {} }
+function telaAvisos() {
+  avisos.forEach(a => { if (!lidos.has(a.id)) { novos.add(a.id); lidos.add(a.id); } }); gravar('maravilha-lidos', [...lidos]); badge();
+  $('#lavisos').innerHTML = avisos.map(a => `<article class="av ${novos.has(a.id) ? 'novo' : ''}"><span class="tp ${a.tipo}">${TIPO[a.tipo] || 'Aviso'}</span><span class="qd">${dm(iso(a.em))}, ${hhmm(a.em)}</span><h3>${esc(a.titulo)}</h3><p>${esc(a.texto).replace(/\n/g, '<br>')}</p>${DEST[a.ir] ? `<a href="#${a.ir}">${DEST[a.ir]}</a>` : ''}</article>`).join('') || '<p class="vazio">Nenhum aviso por enquanto.</p>';
+  $('#navisos').textContent = navigator.onLine === false ? 'Você está sem internet. Estes são os últimos avisos recebidos.' : 'Durante o evento, sai um aviso de manhã sobre o dia e outro no fim da tarde sobre o dia seguinte.';
+}
+async function buscaAvisos() {
+  try {
+    const r = await fetch('api/avisos'); if (!r.ok) return; const j = await r.json(); if (!Array.isArray(j.avisos)) return;
+    avisos = j.avisos; gravar('maravilha-avisos', avisos); badge();
+    if (vista === 'avisos') telaAvisos(); else if (vista === 'hoje') telaHoje();
+  } catch {}
+}
+
+/* Ajuda */
+$('#faq').innerHTML = FAQ.map(([p, r]) => `<details><summary>${p}</summary><p>${r}</p></details>`).join('');
+$('#lugares').innerHTML = Object.entries(LUGARES).map(([k, l]) => `<div class="lug"><div><b>${l[0]}</b><span>${l[1]}</span></div><a href="${rota(k)}" target="_blank" rel="noopener" aria-label="Rota para ${l[0]}">Ver rota</a></div>`).join('');
+{ // mapa ilustrativo a partir das coordenadas reais
+  const X = g => 50 + (g + 38.9324598) / .0522752 * 230, Y = l => 40 + (-3.4714616 - l) / .0469449 * 206;
+  const P = Object.values(LUGARES).map(l => [X(l[3]), Y(l[2]), l[0]]).sort((a, b) => a[0] - b[0]);
+  const costa = 'M10 0 C40 18 66 34 78 62 S100 104 124 118 S176 150 196 178 S262 214 296 232 S340 252 360 256';
+  const rot = [[12, 4], [12, 4], [0, 22], [-12, 24], [-10, 26]];
+  $('#mapasvg').innerHTML = `<svg viewBox="0 0 360 300" role="img" aria-label="Mapa ilustrativo: da Lagoa do Kite, ao norte, até a arena das festas, no Morro do Chapéu"><rect width="360" height="300" fill="#008aa4"/><path d="${costa} V300 H0 V0Z" fill="#f9e5cc"/><path d="${costa}" fill="none" stroke="#fdd9a0" stroke-width="9"/><g fill="none" stroke="#b5d3de" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M190 40q14-9 28 0t28 0t28 0t28 0"/><path d="M230 70q14-9 28 0t28 0t28 0"/><path d="M256 130q14-9 28 0t28 0"/></g><text x="214" y="104" fill="#fff" font-size="15" font-weight="700" font-family="Comum">Oceano Atlântico</text>${P.map((p, k) => `<circle cx="${p[0]}" cy="${p[1]}" r="9" fill="#c7191b" stroke="#fff" stroke-width="3"/>`).join('')}<g fill="#1d3a44" font-size="13" font-weight="700" font-family="Comum" text-anchor="end">${P.map(p => `<text x="${Math.max(p[0] - 15, 0)}" y="${p[1] + 14}" ${p[0] < 130 ? 'text-anchor="start" ' + `transform="translate(${-Math.max(p[0] - 15, 0) + 10} 12)"` : ''}>${p[2]}</text>`).join('')}</g></svg><p class="nota">Mapa ilustrativo. Para dirigir, use as rotas abaixo.</p>`;
+}
+const pintaAss = () => $('#assuntos').innerHTML = ASSUNTOS.map(a => `<button type="button" data-ass="${a}" aria-pressed="${a === assunto}">${a}</button>`).join('');
+const rasc = ler('maravilha-sac', {}); $('#snome').value = rasc.nome || ''; $('#smsg').value = rasc.msg || ''; pintaAss();
+const guardaSac = () => gravar('maravilha-sac', { assunto, nome: $('#snome').value, msg: $('#smsg').value });
+$('#atendimento').addEventListener('input', guardaSac);
+function montaSac() {
+  const m = $('#smsg').value.trim(); $('#serro').textContent = '';
+  if (!assunto) { $('#serro').textContent = 'Escolha um assunto para a gente encaminhar certo.'; return; }
+  if (m.length < 5) { $('#serro').textContent = 'Escreva a sua mensagem.'; $('#smsg').focus(); return; }
+  const n = $('#snome').value.trim();
+  return `Olá! Vim pelo app do Maravilha.\nAssunto: ${assunto}${n ? '\nNome: ' + n : ''}${pacote ? '\nIngresso: ' + pacote : ''}\n\n${m}`;
+}
+const abre = u => { const a = document.createElement('a'); a.href = u; if (/^http/.test(u)) { a.target = '_blank'; a.rel = 'noopener'; } document.body.append(a); a.click(); a.remove(); };
+$('#atendimento').onsubmit = e => { e.preventDefault(); const t = montaSac(); if (t) abre('https://wa.me/5561996602627?text=' + encodeURIComponent(t)); };
+$('#smail').onclick = () => { const t = montaSac(); if (t) abre('mailto:contato@reveillonmaravilha.com.br?subject=' + encodeURIComponent('App Maravilha: ' + assunto) + '&body=' + encodeURIComponent(t)); };
+
+/* Navegação: cada endereço leva a uma tela e, se for o caso, a um ponto dela */
+const ROTA = { hoje: ['hoje'], inicio: ['hoje'], programacao: ['programacao', , 'dias'], festas: ['programacao', , 'festas'], noites: ['programacao', , 'festas'], agenda: ['programacao', , 'agenda'], ingresso: ['ingresso'], avisos: ['avisos'], ajuda: ['ajuda'], info: ['ajuda'], mapa: ['ajuda', 'mapa'], vans: ['ajuda', 'vans'], atendimento: ['ajuda', 'atendimento'] };
+const TELA = { hoje: telaHoje, programacao: telaProg, ingresso: telaIngresso, avisos: telaAvisos, ajuda() {} };
+function mostra(rolar) {
+  const r = ROTA[location.hash.slice(1)] || ROTA.hoje; if (vista === 'avisos' && r[0] !== 'avisos') novos.clear();
+  vista = r[0]; if (r[2]) vis = r[2];
+  $$('main>section').forEach(s => s.classList.toggle('on', s.id === vista));
+  $$('.tabs a').forEach(a => a.hash === '#' + vista ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  TELA[vista]();
+  if (r[1]) requestAnimationFrame(() => $('#' + r[1]).scrollIntoView()); else if (rolar) scrollTo(0, 0);
+}
+const vai = h => location.hash === '#' + h ? mostra(true) : location.hash = h;
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) { mostra(true); return; }
+  const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
+  if (s.fav) {
+    const on = !favs.has(s.fav); on ? favs.add(s.fav) : favs.delete(s.fav); gravar('maravilha-favs', [...favs]); toast(on ? 'Salvo na sua agenda' : 'Tirado da sua agenda');
+    if (vista === 'programacao' && vis === 'agenda') telaProg(); else $$(`[data-fav="${s.fav}"]`).forEach(x => x.setAttribute('aria-pressed', on));
+  }
+  if (s.vis) { if ((s.vis === 'dias' ? 'programacao' : s.vis) === location.hash.slice(1)) mostra(true); else location.hash = s.vis === 'dias' ? 'programacao' : s.vis; }
+  if (s.dia) { dia = s.dia; busca = $('#busca').value = ''; telaProg(); const y = $('#v-dias').offsetTop - $('.fixo').offsetHeight; if (scrollY > y) scrollTo(0, y); }
+  if (s.filt) { filtro = s.filt; $$('[data-filt]').forEach(x => x.setAttribute('aria-pressed', x === b)); lista(); }
+  if (s.festa) { vai('festas'); setTimeout(() => { scrollTo(0, $('#f' + s.festa).getBoundingClientRect().top + scrollY - $('.fixo').offsetHeight); }, 80); }
+  if (s.pac) {
+    const antes = pacote ? PACOTES[pacote].map(k => festas[k].id) : []; const tira = pacote === s.pac;
+    antes.forEach(x => favs.delete(x)); pacote = tira ? null : s.pac; if (pacote) PACOTES[pacote].forEach(k => favs.add(festas[k].id));
+    gravar('maravilha-favs', [...favs]); gravar('maravilha-pacote', pacote); telaIngresso(); if (pacote && PACOTES[pacote].length) toast('Festas salvas na sua agenda');
+  }
+  if (s.ass) { assunto = s.ass; guardaSac(); pintaAss(); $('#serro').textContent = ''; }
+  if (s.sac) { assunto = s.sac; guardaSac(); pintaAss(); vai('atendimento'); }
+});
+$('#busca').addEventListener('input', e => { busca = e.target.value; $$('[data-dia]').forEach(b => b.setAttribute('aria-pressed', !busca && b.dataset.dia === dia)); lista(); });
+$('#busca').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+addEventListener('hashchange', () => mostra(true)); mostra(); badge(); buscaAvisos();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (vista === 'hoje' || vista === 'programacao') TELA[vista](); buscaAvisos(); } });
+addEventListener('online', buscaAvisos);
+setInterval(() => { if (document.hidden) return; if (vista === 'hoje') telaHoje(); }, 6e4); setInterval(() => document.hidden || buscaAvisos(), 3e5);
+
+/* Instalação */
+const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (!instalado) {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  $('#instala').hidden = false; $('#instxt').textContent = ios ? 'No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início. Assim o guia abre mesmo sem sinal.' : 'No Chrome, abra o menu e toque em Adicionar à tela inicial. Assim o guia abre mesmo sem sinal.';
+  let pedido; addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; $('#binst').hidden = false; $('#instxt').textContent = 'O guia abre com um toque, mesmo sem sinal.'; });
+  $('#binst').onclick = () => pedido?.prompt(); addEventListener('appinstalled', () => $('#instala').hidden = true);
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
