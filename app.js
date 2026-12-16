@@ -169,6 +169,13 @@ async function buscaAvisos() {
   } catch {}
 }
 
+/* Guia da Taíba */
+let gf = 'tudo';
+function telaGuia() {
+  $('#gfilt').innerHTML = [['tudo', 'Tudo'], ...GUIA.map(g => [g.id, g.nome])].map(([k, n]) => `<button data-gf="${k}" aria-pressed="${k === gf}">${n}</button>`).join('');
+  $('#glista').innerHTML = GUIA.filter(g => gf === 'tudo' || g.id === gf).map(g => `<div class="bl"><h2>${esc(g.titulo)}</h2>${g.itens.map(([n, d, ig, q, l]) => `<div class="gl"><h3>${esc(n)}</h3><p>${esc(d)}</p><div><a href="${l ? rota(l) : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((q || n) + ', Taíba, São Gonçalo do Amarante, CE')}" target="_blank" rel="noopener" aria-label="${esc(n)} no mapa">Mapa</a>${ig ? `<a href="https://www.instagram.com/${ig}/" target="_blank" rel="noopener">@${ig}</a>` : ''}</div></div>`).join('')}</div>`).join('');
+}
+
 /* Ajuda */
 $('#faq').innerHTML = FAQ.map(([p, r]) => `<details class="ln"><summary><span>${p}</span>${seta}</summary><div class="dentro"><p class="sec">${r}</p></div></details>`).join('');
 $('#lugares').innerHTML = Object.entries(LUGARES).map(([k, l]) => `<div class="lug"><div>${l[0]}<small>${l[1]}</small></div><a href="${rota(k)}" target="_blank" rel="noopener" aria-label="Rota para ${l[0]}">Ver rota</a></div>`).join('');
@@ -195,8 +202,8 @@ $('#fsac').onsubmit = e => { e.preventDefault(); const t = montaSac(); if (t) ab
 $('#smail').onclick = () => { const t = montaSac(); if (t) abre('mailto:contato@reveillonmaravilha.com.br?subject=' + encodeURIComponent('App Maravilha: ' + assunto) + '&body=' + encodeURIComponent(t)); };
 
 /* Navegação: cada endereço leva a uma tela e, se for o caso, a um ponto dela */
-const ROTA = { hoje: ['hoje'], inicio: ['hoje'], programacao: ['programacao', 'dias'], festas: ['programacao', 'festas'], noites: ['programacao', 'festas'], agenda: ['programacao', 'agenda'], ingresso: ['ingresso'], avisos: ['avisos'], ajuda: ['ajuda'], info: ['ajuda'], mapa: ['mapa'], vans: ['vans'], atendimento: ['atendimento'], duvidas: ['duvidas'] };
-const TELA = { hoje: telaHoje, programacao: telaProg, ingresso: telaIngresso, avisos: telaAvisos }, MAE = { mapa: 'ajuda', vans: 'ajuda', atendimento: 'ajuda', duvidas: 'ajuda' };
+const ROTA = { hoje: ['hoje'], inicio: ['hoje'], programacao: ['programacao', 'dias'], festas: ['programacao', 'festas'], noites: ['programacao', 'festas'], agenda: ['programacao', 'agenda'], ingresso: ['ingresso'], avisos: ['avisos'], ajuda: ['ajuda'], info: ['ajuda'], mapa: ['mapa'], guia: ['guia'], vans: ['vans'], atendimento: ['atendimento'], duvidas: ['duvidas'] };
+const TELA = { hoje: telaHoje, programacao: telaProg, ingresso: telaIngresso, avisos: telaAvisos, guia: telaGuia }, MAE = { guia: 'hoje', mapa: 'ajuda', vans: 'ajuda', atendimento: 'ajuda', duvidas: 'ajuda' };
 function mostra(rolar) {
   const r = ROTA[location.hash.slice(1)] || ROTA.hoje, mesma = vista === r[0]; if (vista === 'avisos' && r[0] !== 'avisos') novos.clear();
   vista = r[0]; if (r[1]) vis = r[1];
@@ -219,6 +226,7 @@ document.addEventListener('click', e => {
   if (s.festa) { telaProg.abriu = 1; festas.forEach((f, k) => abertos[k === +s.festa ? 'add' : 'delete']('f-' + f.id)); vai('festas'); setTimeout(() => scrollTo(0, $('#f' + s.festa).getBoundingClientRect().top + scrollY - $('.fixo').offsetHeight), 260); }
   if (s.dia) mudaDia(s.dia);
   if (b.id === 'blupa') { const c = $('#cbusca'); c.hidden = !c.hidden; b.setAttribute('aria-expanded', !c.hidden); if (vis !== 'dias') vai('programacao'); if (c.hidden) { busca = $('#busca').value = ''; telaProg(); } else $('#busca').focus(); }
+  if (s.gf) { gf = s.gf; telaGuia(); $('#guia [aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' }); scrollTo(0, 0); }
   if (s.filt) { filtro = s.filt; $$('[data-filt]').forEach(x => x.setAttribute('aria-pressed', x === b)); lista(); }
   if (s.pac) {
     const antes = pacote ? PACOTES[pacote].map(k => festas[k].id) : []; const tira = pacote === s.pac;
