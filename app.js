@@ -294,11 +294,6 @@ setInterval(() => { if (document.hidden) return; if (vista === 'hoje') telaHoje(
 
 /* Instalação */
 const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-if (!instalado) {
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  $('#instala').hidden = false; $('#instxt').textContent = ios ? 'No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início. Assim o guia abre mesmo sem sinal.' : 'No Chrome, abra o menu e toque em Adicionar à tela inicial. Assim o guia abre mesmo sem sinal.';
-  let pedido; addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; $('#binst').hidden = false; $('#instxt').textContent = 'O guia abre com um toque, mesmo sem sinal.'; });
-  $('#binst').onclick = () => pedido?.prompt(); addEventListener('appinstalled', () => $('#instala').hidden = true);
-}
+if (!instalado) $('#instala').hidden = false;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

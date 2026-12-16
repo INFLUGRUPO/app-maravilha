@@ -28,3 +28,6 @@ Na primeira abertura, o app pede o nome e os ingressos comprados (tela `#entrada
 - Fica só no aparelho (`maravilha-perfil` no localStorage). O nome não vai para servidor nenhum; só aparece no WhatsApp ou e-mail do atendimento, quando a própria pessoa envia.
 - Pacotes e as festas de cada um: constante `PACOTES` em `app.js`.
 - Por segurança, o QR code não aparece no app: a retirada é só no app da Zig.
+
+## Página para baixar o app
+`baixar/index.html`, em https://app-maravilha.vercel.app/baixar. É o link de divulgação (Instagram, site, QR code `qr-baixar.svg`). Reconhece o aparelho: no Android, o botão abre a instalação; no iPhone, mostra os passos; dentro do Instagram, Facebook ou TikTok, ensina a abrir no navegador; no computador, mostra o QR. Se o endereço mudar, troque `LINK`, as tags `og:` e gere o QR de novo.

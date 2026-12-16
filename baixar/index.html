@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Baixe o app do Maravilha</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ea7450">
+<meta name="description" content="Programação, festas, avisos e atendimento do Réveillon Maravilha 2027 no seu celular. É grátis.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Maravilha">
+<meta property="og:title" content="Baixe o app do Maravilha"><meta property="og:description" content="Programação, festas e avisos da sua semana na Taíba."><meta property="og:image" content="https://app-maravilha.vercel.app/icon-512.png"><meta property="og:url" content="https://app-maravilha.vercel.app/baixar">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/estilo.css">
+<style>
+body{padding:0}.ceu .logo{display:none}.topo{display:flex;gap:16px;align-items:center}.topo img{width:76px;height:76px;border-radius:18px;flex:none}.topo h1{line-height:1.5}
+.ecorpo{padding-bottom:calc(env(safe-area-inset-bottom) + 36px)}.modo h2{padding-top:26px}
+.passos{counter-reset:p;display:grid;gap:0;margin-top:6px}.passos li{counter-increment:p;display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;min-height:76px;border-bottom:1px solid var(--fio);padding:12px 0;font-size:17px;line-height:1.35}
+.passos li::before{content:counter(p);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:light-dark(#264a56,#f6e9d6);color:light-dark(#fff,#17323b);font-size:15px}.passos small{display:block;font-size:14px;color:var(--petr2);margin-top:2px}.passos b{font-weight:700}
+.fig{display:grid;place-items:center;min-width:52px;height:52px;border-radius:14px;background:light-dark(#fff8ee,#24464f)}.fig svg{width:26px;height:26px}.fig.txt{padding:0 12px;font-size:15px;color:light-dark(#0a6cd6,#7fc0ff)}
+.nota .lk{display:block;background:none;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--onda);min-height:44px}.qr{width:190px;height:190px;background:#f9e5cc;padding:10px;margin:14px 0 4px;display:block}
+@media(min-width:900px){body{display:grid;grid-template-columns:minmax(300px,.8fr) 1.2fr;min-height:100vh}}
+</style></head><body>
+<div class="ceu"><i></i></div>
+<main class="ecorpo">
+<div class="topo"><img src="/icon-192.png" alt=""><div><h1>App do Maravilha</h1><p class="sec">Grátis, leve e sem senha</p></div></div>
+
+<div class="modo" id="m-android" hidden><button class="btn" id="instalar">Instalar o app</button>
+  <div id="manual" hidden><h2>Faltam 3 toques</h2><ol class="passos">
+  <li><span>Toque nos <b>três pontinhos</b><small>No canto da tela, ao lado do endereço</small></span><span class="fig"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3" d="M12 5v.01M12 12v.01M12 19v.01"/></svg></span></li>
+  <li><span>Toque em <b>Adicionar à tela inicial</b><small>Em alguns celulares, aparece Instalar app</small></span><span class="fig"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 8v7M8.500 11.500h7"/></svg></span></li>
+  <li><span>Confirme em <b>Instalar</b><small>O ícone aparece junto dos seus outros apps</small></span><span class="fig txt">Instalar</span></li></ol></div></div>
+
+<div class="modo" id="m-ios" hidden><h2>No iPhone, é só seguir estes passos</h2><ol class="passos" id="pios"></ol>
+  <p class="nota">Não encontrou? Copie o link e abra no Safari, que é o ícone da bússola. <button class="lk" data-copia>Copiar o link</button></p></div>
+
+<div class="modo" id="m-dentro" hidden><h2 id="dtit"></h2><p class="sec" id="dtxt"></p><a class="btn" id="chrome" hidden>Continuar a instalação</a>
+  <ol class="passos"><li><span>Toque nos <b>três pontinhos</b><small>No alto da tela, à direita</small></span><span class="fig"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3" d="M5 12h.01M12 12h.01M19 12h.01"/></svg></span></li>
+  <li><span>Toque em <b>Abrir no navegador</b><small>Pode aparecer como Abrir no navegador externo, no Safari ou no Chrome</small></span><span class="fig"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M14 4h6v6M20 4l-9 9"/></svg></span></li></ol>
+  <p class="nota">A página abre de novo e mostra o próximo passo. Se preferir, copie o link e cole no navegador. <button class="lk" data-copia>Copiar o link</button></p></div>
+
+<div class="modo" id="m-pc" hidden><h2>Aponte a câmera do celular</h2><img class="qr" src="/qr-baixar.svg" alt="QR code para baixar o app no celular"><p class="sec">O celular abre esta página e mostra como instalar.</p></div>
+
+<div class="modo" id="m-pronto" hidden><h2>Pronto, o app foi instalado</h2><p class="sec">Procure o ícone Maravilha junto dos seus outros apps. Abra uma vez ainda com internet, para a programação funcionar sem sinal.</p></div>
+
+<a class="btn b2" href="/" id="usar">Usar agora, sem instalar</a>
+</main><div id="toast" role="status"></div>
+<script>
+{
+const $ = s => document.querySelector(s), ua = navigator.userAgent, LINK = 'https://app-maravilha.vercel.app/baixar';
+const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+const app = /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV|FB_IAB/.test(ua) ? 'Facebook' : /musical_ly|Bytedance|TikTok/i.test(ua) ? 'TikTok' : /WhatsApp/.test(ua) ? 'WhatsApp' : android && /; wv\)/.test(ua) ? 'app' : '';
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) location.replace('/');
+const tela = m => document.querySelectorAll('.modo').forEach(e => e.hidden = e.id !== 'm-' + m);
+const I = { mais: '<path stroke-width="3" d="M5 12h.01M12 12h.01M19 12h.01"/>', comp: '<path d="M12 15V3M8 6.500 12 3l4 3.500M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/>', add: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>' };
+const li = (t, d, i) => `<li><span>${t}<small>${d}</small></span>${I[i] ? `<span class="fig"><svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg></span>` : `<span class="fig txt">${i}</span>`}</li>`;
+let pedido; addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; });
+addEventListener('appinstalled', () => tela('pronto'));
+if ((ios || android) && app) {
+  $('#dtit').textContent = app === 'app' ? 'Falta abrir no navegador' : `Falta sair do ${app}`; $('#dtxt').textContent = 'A instalação só funciona no navegador do celular.';
+  if (android) { const c = $('#chrome'); c.hidden = false; c.href = `intent://${LINK.slice(8)}#Intent;scheme=https;package=com.android.chrome;end`; $('#dtxt').textContent += ' Toque no botão. Se nada acontecer, siga os passos abaixo.'; }
+  tela('dentro');
+} else if (ios) {
+  const v = +(ua.match(/Version\/(\d+)/) || [])[1], outro = /CriOS|FxiOS|EdgiOS/.test(ua);
+  $('#pios').innerHTML = (outro ? li('Toque em <b>Compartilhar</b>', 'O quadrado com a seta, ao lado do endereço ou no menu', 'comp')
+    : v >= 26 ? li('Toque nos <b>três pontinhos</b>', 'Ao lado do endereço. Se já aparecer o quadrado com a seta, vá direto para ele', 'mais') + li('Toque em <b>Compartilhar</b>', 'O quadrado com a seta', 'comp')
+    : li('Toque em <b>Compartilhar</b>', 'O quadrado com a seta, na barra do Safari', 'comp'))
+    + li('Toque em <b>Adicionar à Tela de Início</b>', 'Role a lista para baixo. Se não aparecer, toque em Ver Mais', 'add') + li('Toque em <b>Adicionar</b>', 'O ícone aparece junto dos seus outros apps', 'Adicionar');
+  tela('ios');
+} else if (android) tela('android'); else { tela('pc'); $('#usar').textContent = 'Abrir no computador'; }
+$('#instalar').onclick = async () => {
+  if (!pedido) { $('#manual').hidden = false; $('#manual').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const p = pedido; pedido = null; p.prompt(); await p.userChoice;
+};
+document.querySelectorAll('[data-copia]').forEach(b => b.onclick = async () => {
+  let ok = true; try { await navigator.clipboard.writeText(LINK); } catch { ok = false; }
+  if (!ok) { prompt('Copie o link:', LINK); return; }
+  const t = $('#toast'); t.textContent = 'Link copiado'; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2400);
+});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+</script></body></html>
