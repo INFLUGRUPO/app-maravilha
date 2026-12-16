@@ -36,12 +36,18 @@ const FAQ = [
   ['Posso levar o meu equipamento?', 'Pode. A organização não se responsabiliza por danos, perdas ou extravios.'],
   ['O ingresso é transferível? E se eu precisar cancelar?', 'O ingresso é pessoal e intransferível. O cancelamento é pedido direto à Zig, em até 7 dias úteis após a compra, e não é aceito nas 48 horas antes do início do evento, em 26/12.'],
   ['O que tem na vila?', 'Mercados, farmácias, restaurantes, lojas e serviços essenciais. No fim do ano a vila enche, então resolva compras e reservas cedo.'],
+  ['O app guarda os meus dados?', 'O nome, os ingressos que você informa e a sua agenda ficam salvos só no seu aparelho. Se trocar de celular ou limpar o navegador, é só preencher de novo. Para apagar, abra Meu ingresso e toque em Sair e apagar meus dados.'],
   ['O app funciona sem internet?', 'A programação, a sua agenda e as informações abrem sem sinal depois do primeiro acesso. Avisos novos, mapa completo e ingresso precisam de internet.']
 ];
 
 let favs = new Set(ler('maravilha-favs', [])), vis = 'dias', filtro = 'tudo', busca = '', vista = '';
-let pacote = ler('maravilha-pacote', null), avisos = ler('maravilha-avisos', []), lidos = new Set(ler('maravilha-lidos', [])), novos = new Set(), assunto = ler('maravilha-sac', {}).assunto || '';
+let avisos = ler('maravilha-avisos', []), lidos = new Set(ler('maravilha-lidos', [])), novos = new Set(), assunto = ler('maravilha-sac', {}).assunto || '';
 const hoje0 = iso(agora()); let dia = dias.some(d => d.data === hoje0) ? hoje0 : dias[1].data;
+const AVULSO = 'Ingresso avulso', antigo = ler('maravilha-pacote', null); // quem já tinha escolhido pacote encontra a escolha preenchida
+let perfil = { nome: '', pac: [], av: [], ...ler('maravilha-perfil', PACOTES[antigo] ? { pac: [antigo], av: antigo === AVULSO ? festas.map((f, k) => k).filter(k => favs.has(festas[k].id)) : [] } : {}) };
+perfil.pac = perfil.pac.filter(p => PACOTES[p]); // ignora nome de pacote que deixou de existir
+const minhasFestas = () => perfil.nome ? festas.map((f, k) => k).filter(k => perfil.av.includes(k) || perfil.pac.some(p => PACOTES[p].includes(k))) : [];
+const compras = () => perfil.nome ? perfil.pac.map(p => p === AVULSO ? 'Avulso: ' + perfil.av.map(k => festas[k].t).join(', ') : p).join(' + ') : '';
 const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
 
 const abertos = new Set(); // linhas abertas continuam abertas quando a tela se atualiza
@@ -70,6 +76,7 @@ function telaHoje() {
   const [b, c] = falta > 1 ? [`Faltam ${falta} dias`, 'para a primeira noite, o Luau Uaradei'] : falta === 1 ? ['Bem-vindo à Taíba', 'Hoje é dia de check-in e do primeiro mergulho']
     : noite ? [noite.t, n >= noite.ini ? (ato ? 'No palco agora: ' + ato.n : 'Acontecendo agora') : 'Hoje, às ' + noite.hi]
     : n > FIM ? ['Até a próxima', 'Obrigado por viver essa semana com a gente'] : h === '2027-01-01' ? ['Feliz 2027', 'O Beach Club está aberto, sem pressa'] : ['A vida é uma maravilha', 'Último dia, com recovery e música no Beach Club'];
+  $('#c1').textContent = perfil.nome ? 'Olá, ' + perfil.nome.split(' ')[0] : ''; $('#ting-s').textContent = perfil.nome ? (perfil.pac.length > 1 ? perfil.pac.length + ' tipos de ingresso' : perfil.pac[0]) : 'O QR code fica no app da Zig';
   $('#c2').textContent = b; $('#c3').textContent = c;
   const u = avisos[0], novo = u && !lidos.has(u.id);
   $('#destaque').innerHTML = u ? `<a class="ln" href="#avisos">${ic('sino')}<span>${esc(u.titulo)}<small>${u.tipo === 'urgente' ? '<span class="ja">Aviso urgente</span>' : novo ? '<span class="ja">Aviso novo</span>' : 'Último aviso'}</small></span>${seta}</a>` : '';
@@ -136,24 +143,58 @@ function telaProg() {
     $('#dias').innerHTML = dias.map(d => `<button data-dia="${d.data}" aria-label="${d.semana}, ${dm(d.data)}" aria-pressed="${d.data === dia && !busca}">${d.semana.slice(0, 3)}<span>${d.data.slice(8)}</span></button>`).join('');
     $('#filt').innerHTML = FILT.map(([k, n]) => `<button data-filt="${k}" aria-pressed="${k === filtro}">${n}</button>`).join(''); lista();
   } else if (vis === 'festas') {
-    const n = agora(), meu = pacote && PACOTES[pacote];
+    const n = agora(), meu = minhasFestas();
     if (!telaProg.abriu) { telaProg.abriu = 1; const p = festas.find(f => n < f.fim); if (PC.matches) festas.forEach(f => abertos.add('f-' + f.id)); else if (p) abertos.add('f-' + p.id); }
-    $('#v-festas').innerHTML = festas.map((f, k) => `<div class="festa" id="f${k}"><details ${ab('f-' + f.id)}><summary><span class="tag"><span>${dm(f.dia.data)}</span><span>${f.dia.semana}</span></span><span class="k">${esc(f.t)}</span><span class="sec">${f.hi} ${esc(f.ate)}${meu && meu.includes(k) ? ', no seu pacote' : ''}</span></summary><div class="dentro"><p>${DESC[k]} ${esc(f.bar)}.</p><ul class="atos">${f.atos.map(a => `<li class="${n >= a.ini && n < a.fim ? 'on' : ''}"><span>${a.h}</span>${esc(a.n)}</li>`).join('')}</ul><a class="lk" href="${rota('arena')}" target="_blank" rel="noopener">Abrir rota para a arena</a></div></details>${fav(f)}</div>`).join('')
+    $('#v-festas').innerHTML = festas.map((f, k) => `<div class="festa" id="f${k}"><details ${ab('f-' + f.id)}><summary><span class="tag"><span>${dm(f.dia.data)}</span><span>${f.dia.semana}</span></span><span class="k">${esc(f.t)}</span><span class="sec">${f.hi} ${esc(f.ate)}${meu.includes(k) ? ', você tem ingresso' : ''}</span></summary><div class="dentro"><p>${DESC[k]} ${esc(f.bar)}.</p><ul class="atos">${f.atos.map(a => `<li class="${n >= a.ini && n < a.fim ? 'on' : ''}"><span>${a.h}</span>${esc(a.n)}</li>`).join('')}</ul><a class="lk" href="${rota('arena')}" target="_blank" rel="noopener">Abrir rota para a arena</a></div></details>${fav(f)}</div>`).join('')
       + '<div class="bl"><h2>Secret Sunset</h2><p class="sec">Um pôr do sol em um cenário secreto da Taíba, incluído em todos os pacotes. Data, horário e local saem em Avisos, mais perto da hora.</p></div>';
   } else {
     const l = [...favs].map(x => porId[x]).filter(Boolean).sort((a, b) => a.ini - b.ini);
     $('#v-agenda').innerHTML = l.length ? `<a class="btn b2" href="api/agenda?ids=${l.map(i => i.id).join(',')}">Pôr no calendário do celular</a><p class="nota">O calendário lembra você 30 minutos antes das atividades e 1 hora antes das festas. Se mudar a agenda, toque de novo.</p>`
       + '<div class="cols">' + dias.filter(d => l.some(i => i.dia === d)).map(d => `<div class="per"><p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => { const c = i.hi !== 'Dia' && l.find(o => o !== i && o.hi !== 'Dia' && o.ini < i.fim && i.ini < o.fim); return item(i, c ? 'Coincide com ' + c.t : ''); }).join('')}</div>`).join('') + '</div>'
-      : '<p class="vazio">Toque no coração do que você não quer perder. Se preferir, diga o que comprou e o app traz as suas festas.</p><a class="btn b2" href="#ingresso">Escolher meu ingresso</a>';
+      : '<p class="vazio">Toque no coração do que você não quer perder. Se preferir, entre com o seu nome e o que comprou e o app traz as suas festas.</p><a class="btn b2" href="#ingresso">Ir para Meu ingresso</a>';
   }
+}
+
+/* Entrada: nome e ingressos informados pela pessoa. Fica só no aparelho; nada disso vai para servidor. */
+const CEL = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : '';
+const LOJA = { ios: ['iPhone', 'https://apps.apple.com/br/app/zig/id1154643255'], android: ['Android', 'https://play.google.com/store/apps/details?id=com.cubostecnologia.zigcliente'] };
+$('#bzig').innerHTML = (CEL ? [CEL] : ['ios', 'android']).map(k => `<a class="btn" href="${LOJA[k][1]}" target="_blank" rel="noopener">${CEL ? 'Abrir ou baixar o app da Zig' : 'App da Zig para ' + LOJA[k][0]}</a>`).join('');
+let ras = { pac: [], av: [] };
+const pintaE = () => {
+  $$('[data-ep]').forEach(b => b.setAttribute('aria-pressed', ras.pac.includes(b.dataset.ep))); $$('[data-ef]').forEach(b => b.setAttribute('aria-pressed', ras.av.includes(+b.dataset.ef)));
+  $('#eav').hidden = !ras.pac.includes(AVULSO); $('#eerro').textContent = '';
+};
+$('#epac').innerHTML = Object.keys(PACOTES).map(p => `<button type="button" data-ep="${p}">${p}</button>`).join('');
+$('#efes').innerHTML = festas.map((f, k) => `<button type="button" data-ef="${k}">${esc(f.t)}, ${dm(f.dia.data)}</button>`).join('');
+function abreEntrada() {
+  ras = { pac: [...perfil.pac], av: [...perfil.av] }; $('#enome').value = perfil.nome;
+  $('#etit').textContent = perfil.nome ? 'Seus dados' : 'Boas-vindas'; $('#eok').textContent = perfil.nome ? 'Salvar' : 'Entrar'; $('#epula').textContent = perfil.nome ? 'Cancelar' : 'Ver o app sem entrar';
+  pintaE(); $('#entrada').showModal(); $('#entrada').scrollTop = 0; $('#etit').focus({ preventScroll: true });
+}
+function fechaEntrada() { $('#entrada').close(); if (!perfil.nome) { perfil.pulou = true; gravar('maravilha-perfil', perfil); } }
+$('#epula').onclick = fechaEntrada; $('#entrada').addEventListener('cancel', e => { e.preventDefault(); fechaEntrada(); });
+$('#fentra').onsubmit = e => {
+  e.preventDefault(); const nome = $('#enome').value.trim().replace(/\s+/g, ' '), er = t => $('#eerro').textContent = t;
+  if (nome.length < 2) { er('Escreva o seu nome.'); $('#enome').focus(); return; }
+  if (!ras.pac.length) return er('Escolha o que você comprou. Se ainda não comprou, toque em Ver o app sem entrar.');
+  if (ras.pac.includes(AVULSO) && !ras.av.length) return er('Escolha as festas do seu ingresso avulso.');
+  const antes = minhasFestas(); perfil = { nome, pac: Object.keys(PACOTES).filter(p => ras.pac.includes(p)), av: ras.pac.includes(AVULSO) ? [...ras.av].sort() : [] };
+  const depois = minhasFestas(); antes.forEach(k => depois.includes(k) || favs.delete(festas[k].id)); depois.forEach(k => antes.includes(k) || favs.add(festas[k].id));
+  gravar('maravilha-perfil', perfil); gravar('maravilha-favs', [...favs]); if (!$('#snome').value) { $('#snome').value = nome; guardaSac(); }
+  $('#entrada').close(); mostra(true); toast('Festas salvas na sua agenda');
+};
+function sair() {
+  perfil = { nome: '', pac: [], av: [] }; favs.clear(); assunto = ''; $('#snome').value = $('#smsg').value = ''; pintaAss();
+  try { ['maravilha-perfil', 'maravilha-favs', 'maravilha-sac', 'maravilha-pacote'].forEach(k => localStorage.removeItem(k)); } catch {}
+  vai('hoje'); abreEntrada();
 }
 
 /* Ingresso */
 function telaIngresso() {
-  $('#pacotes').innerHTML = Object.keys(PACOTES).map(p => `<button data-pac="${p}" aria-pressed="${p === pacote}">${p}</button>`).join('');
-  const av = pacote === 'Ingresso avulso';
-  $('#minhas').innerHTML = !pacote ? '' : av ? `<p class="sec">Marque as suas festas:</p>${festas.map(f => item(f, '', dm(f.dia.data))).join('')}`
-    : `<p class="sec">Já estão na sua agenda:</p>${PACOTES[pacote].map(k => `<div class="lug"><span>${esc(festas[k].t)}</span><small>${dm(festas[k].dia.data)}, ${festas[k].hi}</small></div>`).join('')}`;
+  const m = minhasFestas();
+  $('#dono').innerHTML = perfil.nome ? `<h2>${esc(perfil.nome)}</h2><p>${esc(compras())}</p>` : '';
+  $('#minhas').innerHTML = perfil.nome ? `<h2>Suas festas</h2>${m.map(k => `<div class="lug"><span>${esc(festas[k].t)}</span><small>${dm(festas[k].dia.data)}, ${festas[k].hi}</small></div>`).join('')}<div class="acoes"><button class="lk" id="bedita">Editar nome e ingressos</button><button class="lk" id="bsai">Sair e apagar meus dados</button></div>`
+    : '<h2>Deixe o app com as suas festas</h2><p class="sec">Informe o seu nome e o que comprou. Leva menos de um minuto e não precisa de senha.</p><button class="btn b2" id="bedita">Entrar</button>';
 }
 
 /* Avisos */
@@ -198,7 +239,7 @@ function montaSac() {
   if (!assunto) { $('#serro').textContent = 'Escolha um assunto para a gente encaminhar certo.'; return; }
   if (m.length < 5) { $('#serro').textContent = 'Escreva a sua mensagem.'; $('#smsg').focus(); return; }
   const n = $('#snome').value.trim();
-  return `Olá! Vim pelo app do Maravilha.\nAssunto: ${assunto}${n ? '\nNome: ' + n : ''}${pacote ? '\nIngresso: ' + pacote : ''}\n\n${m}`;
+  return `Olá! Vim pelo app do Maravilha.\nAssunto: ${assunto}${n ? '\nNome: ' + n : ''}${perfil.nome ? '\nIngresso: ' + compras() : ''}\n\n${m}`;
 }
 const abre = u => { const a = document.createElement('a'); a.href = u; if (/^http/.test(u)) { a.target = '_blank'; a.rel = 'noopener'; } document.body.append(a); a.click(); a.remove(); };
 $('#fsac').onsubmit = e => { e.preventDefault(); const t = montaSac(); if (t) abre('https://wa.me/5561996602627?text=' + encodeURIComponent(t)); };
@@ -231,11 +272,10 @@ document.addEventListener('click', e => {
   if (b.id === 'blupa') { const c = $('#cbusca'); c.hidden = !c.hidden; b.setAttribute('aria-expanded', !c.hidden); if (vis !== 'dias') vai('programacao'); if (c.hidden) { busca = $('#busca').value = ''; telaProg(); } else $('#busca').focus(); }
   if (s.gf) { gf = s.gf; telaGuia(); $('#guia [aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' }); scrollTo(0, 0); }
   if (s.filt) { filtro = s.filt; $$('[data-filt]').forEach(x => x.setAttribute('aria-pressed', x === b)); lista(); }
-  if (s.pac) {
-    const antes = pacote ? PACOTES[pacote].map(k => festas[k].id) : []; const tira = pacote === s.pac;
-    antes.forEach(x => favs.delete(x)); pacote = tira ? null : s.pac; if (pacote) PACOTES[pacote].forEach(k => favs.add(festas[k].id));
-    gravar('maravilha-favs', [...favs]); gravar('maravilha-pacote', pacote); telaIngresso(); if (pacote && PACOTES[pacote].length) toast('Festas salvas na sua agenda');
-  }
+  if (s.ep) { ras.pac = ras.pac.includes(s.ep) ? ras.pac.filter(x => x !== s.ep) : [...ras.pac, s.ep]; pintaE(); }
+  if (s.ef) { const k = +s.ef; ras.av = ras.av.includes(k) ? ras.av.filter(x => x !== k) : [...ras.av, k]; pintaE(); }
+  if (b.id === 'bedita') abreEntrada();
+  if (b.id === 'bsai') { if (b.dataset.ok) sair(); else { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar nome, ingressos e agenda'; } }
   if (s.ass) { assunto = s.ass; guardaSac(); pintaAss(); $('#serro').textContent = ''; }
   if (s.sac) { assunto = s.sac; guardaSac(); pintaAss(); vai('atendimento'); }
 });
@@ -247,7 +287,7 @@ function mudaDia(d) { dia = d; busca = $('#busca').value = ''; telaProg(); const
 }
 $('#busca').addEventListener('input', e => { busca = e.target.value; $$('[data-dia]').forEach(b => b.setAttribute('aria-pressed', !busca && b.dataset.dia === dia)); lista(); });
 $('#busca').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-addEventListener('hashchange', troca); mostra(); badge(); buscaAvisos(); buscaClima();
+addEventListener('hashchange', troca); mostra(); if (!perfil.nome && !perfil.pulou) abreEntrada(); badge(); buscaAvisos(); buscaClima();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (vista === 'hoje' || vista === 'programacao') TELA[vista](); buscaAvisos(); buscaClima(); } });
 addEventListener('online', () => { buscaAvisos(); buscaClima(); });
 setInterval(() => { if (document.hidden) return; if (vista === 'hoje') telaHoje(); }, 6e4); setInterval(() => { if (!document.hidden) { buscaAvisos(); buscaClima(); } }, 3e5);

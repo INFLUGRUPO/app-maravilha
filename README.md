@@ -21,3 +21,10 @@ Conceito: um dia na Taíba. O único momento expressivo é o horizonte da tela H
 Kamino só em título de tela e nome de festa. Nada de bloco de cor atrás de cabeçalho, negrito em lista ou cartão dentro de cartão. Detalhes ficam fechados até a pessoa tocar.
 
 No computador (900 px ou mais) o menu vai para a lateral e o conteúdo abre em grade. `qr.svg` aponta para app-maravilha.vercel.app: gerar de novo se o endereço mudar.
+
+## Entrada (nome e ingressos)
+Na primeira abertura, o app pede o nome e os ingressos comprados (tela `#entrada`, em `index.html`; lógica em `app.js`). Dá para usar sem entrar.
+- É uma identificação informada pela pessoa, sem conferência com a Zig. Não é prova de compra nem vale como ingresso.
+- Fica só no aparelho (`maravilha-perfil` no localStorage). O nome não vai para servidor nenhum; só aparece no WhatsApp ou e-mail do atendimento, quando a própria pessoa envia.
+- Pacotes e as festas de cada um: constante `PACOTES` em `app.js`.
+- Por segurança, o QR code não aparece no app: a retirada é só no app da Zig.
