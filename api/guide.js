@@ -28,7 +28,7 @@ module.exports = async (req, res) => {
   const chama = async (u, k) => {
     let st = 0, tx = '';
     try { const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...envio, chave: k }), redirect: 'follow', signal: AbortSignal.timeout(25000) }); st = r.status; tx = await r.text(); const j = JSON.parse(tx); diag.push(j.erro || 'ok'); return j; }
-    catch (e) { diag.push('fora ' + st + ' ' + (tx.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140) || String(e && e.name))); return { erro: 'fora' }; }
+    catch (e) { diag.push('fora ' + st + ' ' + (tx.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140) || String(e && (e.cause && e.cause.code || e.message)).slice(0, 80)) + ' | endereço ' + (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) ? 'no formato certo' : 'fora do formato (' + u.length + ' caracteres, começa com "' + u.slice(0, 8) + '", termina com "' + u.slice(-6) + '")')); return { erro: 'fora' }; }
   };
   const tentaReserva = j => RES && (j.erro === 'fora' || j.erro === 'chave' || (acao === 'codigo' && j.erro === 'cota') || (acao === 'entrar' && j.erro === 'expirou') || (['meus', 'interesse', 'inscricao'].includes(acao) && j.erro === 'sessao'));
   try {
@@ -36,7 +36,7 @@ module.exports = async (req, res) => {
     let via = 'principal';
     if (tentaReserva(j)) { const r = await chama(RES, CRES); if (!r.erro || j.erro === 'fora' || j.erro === 'chave' || r.erro !== 'fora') { j = r; via = 'reserva'; } }
     res.setHeader('X-Guide-Via', via); if (acao === 'config') j.via = via; // só diz qual implantação respondeu, para conferência
-    if (acao === 'config' && j.erro) { res.statusCode = 502; return res.end(JSON.stringify({ erro: j.erro, diag })); } // só a conferência mostra o motivo, sem dados de ninguém
+    if (acao === 'config' && j.erro) { res.statusCode = 502; return res.end(JSON.stringify({ erro: j.erro, diag, reserva: RES ? 'configurada' : 'GUIDE_SCRIPT_URL_RESERVA não encontrada' })); } // só a conferência mostra o motivo, sem dados de ninguém
     if (j.erro === 'fora') throw 0;
     if (j.erro === 'chave') { res.statusCode = 503; return res.end('{"erro":"desligado"}'); }
     if (acao === 'config' && j.config) res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
