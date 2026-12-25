@@ -24,13 +24,19 @@ module.exports = async (req, res) => {
   // Principal: script da conta do Réveillon. Reserva: script da atendimento3 (mesma planilha de vagas, chave própria).
   // Cada um só reconhece os códigos e as sessões que ele mesmo criou, então o Guide tenta o outro quando faz sentido.
   const RES = process.env.GUIDE_SCRIPT_URL_RESERVA, CRES = process.env.GUIDE_SCRIPT_CHAVE_RESERVA || CHAVE;
-  const chama = async (u, k) => { try { return JSON.parse(await (await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...envio, chave: k }), redirect: 'follow', signal: AbortSignal.timeout(25000) })).text()); } catch { return { erro: 'fora' }; } };
+  const diag = [];
+  const chama = async (u, k) => {
+    let st = 0, tx = '';
+    try { const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...envio, chave: k }), redirect: 'follow', signal: AbortSignal.timeout(25000) }); st = r.status; tx = await r.text(); const j = JSON.parse(tx); diag.push(j.erro || 'ok'); return j; }
+    catch (e) { diag.push('fora ' + st + ' ' + (tx.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140) || String(e && e.name))); return { erro: 'fora' }; }
+  };
   const tentaReserva = j => RES && (j.erro === 'fora' || j.erro === 'chave' || (acao === 'codigo' && j.erro === 'cota') || (acao === 'entrar' && j.erro === 'expirou') || (['meus', 'interesse', 'inscricao'].includes(acao) && j.erro === 'sessao'));
   try {
     let j = await chama(URL, CHAVE);
     let via = 'principal';
     if (tentaReserva(j)) { const r = await chama(RES, CRES); if (!r.erro || j.erro === 'fora' || j.erro === 'chave' || r.erro !== 'fora') { j = r; via = 'reserva'; } }
     res.setHeader('X-Guide-Via', via); if (acao === 'config') j.via = via; // só diz qual implantação respondeu, para conferência
+    if (acao === 'config' && j.erro) { res.statusCode = 502; return res.end(JSON.stringify({ erro: j.erro, diag })); } // só a conferência mostra o motivo, sem dados de ninguém
     if (j.erro === 'fora') throw 0;
     if (j.erro === 'chave') { res.statusCode = 503; return res.end('{"erro":"desligado"}'); }
     if (acao === 'config' && j.config) res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
