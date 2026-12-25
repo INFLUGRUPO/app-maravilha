@@ -198,6 +198,7 @@ async function pedeCodigo() {
   const b = $('#e1ok'); espera(b, 'Enviando…'); const j = await API('codigo', { email }); solta(b);
   if (j.erro === 'desligado') { passo('fentra', '#enome'); er('O login por e-mail ainda não está disponível. Por enquanto, entre sem e-mail.'); return; }
   if (j.erro === 'rede') return er('Sem internet. Tente de novo quando tiver sinal.');
+  if (j.erro === 'cota') return er('Muitos acessos agora. Tente de novo em alguns minutos ou entre sem e-mail.');
   if (j.erro) return er('Não conseguimos enviar agora. Tente de novo em instantes.');
   eEmail = email; $('#emostra').textContent = email; $('#ecod').value = ''; passo('e2', '#ecod'); reenvio();
   if (j.espere) er('Já enviamos um código há menos de 1 minuto. Confira o seu e-mail.');

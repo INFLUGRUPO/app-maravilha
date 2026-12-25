@@ -13,8 +13,8 @@
  * Nunca lê nem devolve ticket_code, access_code, CPF, telefone ou valores.
  */
 const BASE_ZIG = '1whqPKxdaJsO5ABdFzWMXIgSZhZ2kTTAnH0nGhWwH7Ik';
-// Remetente que o cliente vê. Funciona como "De" se este e-mail estiver em Gmail > Configurações > Contas > "Enviar e-mail como"
-// na conta que roda o script. Se não estiver, o e-mail sai da conta do script e as respostas vão para este endereço.
+// Remetente que o cliente vê. A implantação principal roda na própria conta reveillonmaravilha@gmail.com (o e-mail sai dela).
+// Uma implantação reserva, em outra conta, envia com este nome e com respostas para este endereço quando a principal atinge o limite diário.
 const REMETENTE = 'reveillonmaravilha@gmail.com', NOME_REMETENTE = 'Réveillon Maravilha';
 const FIM_DO_EVENTO = Date.parse('2027-01-10T00:00:00-03:00'); // as sessões valem até aqui
 const PROPS = PropertiesService.getScriptProperties();
@@ -69,6 +69,7 @@ function codigo(email) {
   c.put('espera:' + email, '1', 60); c.put('hora:' + email, String(n + 1), 3600);
   const p = perfil(email);
   if (!p) return { ok: true };
+  if (MailApp.getRemainingDailyQuota() < 1) { c.remove('espera:' + email); c.put('hora:' + email, String(n), 3600); return { erro: 'cota' }; } // o Guide tenta a implantação reserva
   const hex = Utilities.getUuid().replace(/-/g, '');
   const cod = String(100000 + parseInt(hex.slice(0, 12), 16) % 900000);
   c.put('cod:' + email, JSON.stringify({ h: hash(cod), t: 0 }), 600);
