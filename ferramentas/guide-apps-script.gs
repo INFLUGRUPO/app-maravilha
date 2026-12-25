@@ -13,6 +13,9 @@
  * Nunca lê nem devolve ticket_code, access_code, CPF, telefone ou valores.
  */
 const BASE_ZIG = '1whqPKxdaJsO5ABdFzWMXIgSZhZ2kTTAnH0nGhWwH7Ik';
+// Remetente que o cliente vê. Funciona como "De" se este e-mail estiver em Gmail > Configurações > Contas > "Enviar e-mail como"
+// na conta que roda o script. Se não estiver, o e-mail sai da conta do script e as respostas vão para este endereço.
+const REMETENTE = 'reveillonmaravilha@gmail.com', NOME_REMETENTE = 'Réveillon Maravilha';
 const FIM_DO_EVENTO = Date.parse('2027-01-10T00:00:00-03:00'); // as sessões valem até aqui
 const PROPS = PropertiesService.getScriptProperties();
 
@@ -22,8 +25,9 @@ function onOpen() {
 function configurar() {
   if (!PROPS.getProperty('SEGREDO')) PROPS.setProperty('SEGREDO', Utilities.getUuid() + Utilities.getUuid());
   if (!PROPS.getProperty('CHAVE')) PROPS.setProperty('CHAVE', Utilities.getUuid().replace(/-/g, ''));
-  MailApp.getRemainingDailyQuota(); // pede a autorização de envio de e-mail agora
-  const msg = 'Chave para a Vercel (GUIDE_SCRIPT_CHAVE):\n\n' + PROPS.getProperty('CHAVE') + '\n\nNão coloque esta chave na planilha nem envie por e-mail.';
+  MailApp.getRemainingDailyQuota(); GmailApp.getAliases(); // pede as autorizações de envio de e-mail agora
+  const de = GmailApp.getAliases().indexOf(REMETENTE) >= 0 ? 'Os códigos saem como ' + REMETENTE + '.' : 'Os códigos saem desta conta, com respostas para ' + REMETENTE + '. Para sair como ' + REMETENTE + ', adicione-o em Gmail > Configurações > Contas > Enviar e-mail como.';
+  const msg = 'Chave para a Vercel (GUIDE_SCRIPT_CHAVE):\n\n' + PROPS.getProperty('CHAVE') + '\n\nNão coloque esta chave na planilha nem envie por e-mail.\n\n' + de;
   try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
 }
 function testarBase() {
@@ -69,11 +73,12 @@ function codigo(email) {
   const cod = String(100000 + parseInt(hex.slice(0, 12), 16) % 900000);
   c.put('cod:' + email, JSON.stringify({ h: hash(cod), t: 0 }), 600);
   const nome = p.nome.split(' ')[0] || '';
-  MailApp.sendEmail({
-    to: email, name: 'Guide Maravilha', subject: cod + ' é o seu código do Guide Maravilha',
-    body: `Olá${nome ? ', ' + nome : ''}!\n\nSeu código para entrar no Guide Maravilha é ${cod}. Ele vale por 10 minutos.\n\nSe não foi você, ignore este e-mail.\n\nO seu ingresso continua no app da Zig.`,
-    htmlBody: `<div style="font-family:Arial,sans-serif;color:#264a56;max-width:460px"><p>Olá${nome ? ', ' + nome : ''}!</p><p>Seu código para entrar no Guide Maravilha é:</p><p style="font-size:32px;letter-spacing:6px;font-weight:bold;color:#c7191b">${cod}</p><p>Ele vale por 10 minutos. Se não foi você, ignore este e-mail.</p><p style="color:#4b636c;font-size:13px">O seu ingresso continua no app da Zig.</p></div>`
-  });
+  const assunto = cod + ' é o seu código do Guide Maravilha';
+  const texto = `Olá${nome ? ', ' + nome : ''}!\n\nSeu código para entrar no Guide Maravilha é ${cod}. Ele vale por 10 minutos.\n\nSe não foi você, ignore este e-mail.\n\nO seu ingresso continua no app da Zig.`;
+  const html = `<div style="font-family:Arial,sans-serif;color:#264a56;max-width:460px"><p>Olá${nome ? ', ' + nome : ''}!</p><p>Seu código para entrar no Guide Maravilha é:</p><p style="font-size:32px;letter-spacing:6px;font-weight:bold;color:#c7191b">${cod}</p><p>Ele vale por 10 minutos. Se não foi você, ignore este e-mail.</p><p style="color:#4b636c;font-size:13px">O seu ingresso continua no app da Zig.</p></div>`;
+  const op = { htmlBody: html, name: NOME_REMETENTE, replyTo: REMETENTE };
+  if (GmailApp.getAliases().indexOf(REMETENTE) >= 0) op.from = REMETENTE;
+  GmailApp.sendEmail(email, assunto, texto, op);
   return { ok: true };
 }
 
