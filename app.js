@@ -37,7 +37,7 @@ const FAQ = [
   ['O ingresso é transferível? E se eu precisar cancelar?', 'O ingresso é pessoal e intransferível. O cancelamento é pedido direto à Zig, em até 7 dias úteis após a compra, e não é aceito nas 48 horas antes do início do evento, em 26/12.'],
   ['O que tem na vila?', 'Mercados, farmácias, restaurantes, lojas e serviços essenciais. No fim do ano a vila enche, então resolva compras e reservas cedo.'],
   ['O Guide guarda os meus dados?', 'O seu nome, os seus ingressos e a sua agenda ficam salvos no seu aparelho. Quando você pede vaga numa aula, o seu nome e e-mail vão para a lista da equipe. Se trocar de celular ou limpar o navegador, é só entrar de novo. Para apagar, abra Meu ingresso e toque em Sair e apagar meus dados.'],
-  ['Como funcionam as vagas nas aulas?', 'Nas aulas com vagas limitadas, abra a atividade na programação e toque em Quero participar. Quem pede primeiro fica agendado; depois vem a lista de espera e, por fim, quem aguarda vaga. Se não puder ir, toque em Desistir da vaga para liberar o lugar. A Maravilha Run Club e a LIS Experience têm inscrição por formulário, no botão da atividade.'],
+  ['Como funcionam as vagas nas aulas?', 'Nas aulas com vagas limitadas, abra a atividade na programação e toque em Quero participar. Quem pede primeiro fica agendado; depois vem a lista de espera e, por fim, quem aguarda vaga. Se não puder ir, toque em Desistir da vaga para liberar o lugar. A Maravilha Run Club e a LIS Experience têm inscrição própria, no botão Fazer inscrição da atividade. A LIS é restrita a convidados.'],
   ['O Guide funciona sem internet?', 'A programação, a sua agenda e as informações abrem sem sinal depois do primeiro acesso. Avisos novos, mapa completo e ingresso precisam de internet.']
 ];
 
@@ -58,7 +58,7 @@ const seta = '<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg>';
 const fav = i => `<button class="fav" data-fav="${i.id}" aria-pressed="${favs.has(i.id)}" aria-label="Salvar ${esc(i.t)} na agenda">${ic('cor')}</button>`;
 const item = (i, av = '', quando = '') => {
   const n = agora(), ja = n >= i.ini && n < i.fim && i.hi !== 'Dia', dur = /^até/.test(i.ate) ? i.hi + ' ' + i.ate : i.hi === 'Dia' ? 'Dia todo' : i.hi + ' ' + i.ate;
-  return `<div class="it"><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3><p>${chip(i)}${ja ? '<span class="ja">Agora</span>, ' : quando ? quando + ', ' : ''}${esc(i.local)}</p>${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${i.info ? `<span>${esc(i.info[0].toUpperCase() + i.info.slice(1)).replace(/ · /g, '<br>')}</span>` : ''}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}${acaoAtv(i)}</div></details>${fav(i)}</div>`;
+  return `<div class="it"><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3><p>${chip(i)}${ja ? '<span class="ja">Agora</span>, ' : quando ? quando + ', ' : ''}${esc(i.local)}${pill(i)}</p>${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${i.info ? `<span>${esc(i.info[0].toUpperCase() + i.info.slice(1)).replace(/ · /g, '<br>')}</span>` : ''}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}${acaoAtv(i)}</div></details>${fav(i)}</div>`;
 };
 const rotulo = d => { const k = Math.round((base(d) - base(iso(agora()))) / DIA); return k === 0 ? 'Hoje' : k === 1 ? 'Amanhã' : dm(d); };
 
@@ -84,7 +84,9 @@ function telaHoje() {
   const ja = todos.filter(i => i !== noite && (i.hi === 'Dia' ? i.dia.data === h && n < i.fim : n >= i.ini && n < i.fim)), prox = todos.filter(i => i.ini > n).sort((x, y) => x.ini - y.ini);
   $('#agora').innerHTML = ja.length ? `<div class="bl"><h2>${ja.every(i => i.hi === 'Dia') ? 'Hoje na Taíba' : 'Agora'}</h2>${ja.map(i => item(i)).join('')}</div>` : '';
   $('#tprox').textContent = !prox.length ? 'A semana acabou' : n < dias[0].itens[0].ini ? 'Os primeiros momentos' : 'A seguir';
-  $('#prox').innerHTML = prox.slice(0, 3).map(i => item(i, '', rotulo(i.dia.data))).join('');
+  const meusProx = prox.filter(i => favs.has(i.id) && !i.atos).slice(0, 3);
+  $('#meus').innerHTML = meusProx.length ? `<div class="bl"><h2>Na sua agenda</h2>${meusProx.map(i => item(i, '', rotulo(i.dia.data))).join('')}<a class="lk" href="#agenda">Ver minha agenda</a></div>` : '';
+  $('#prox').innerHTML = prox.filter(i => !meusProx.includes(i)).slice(0, 3).map(i => item(i, '', rotulo(i.dia.data))).join('');
   const kf = festas.findIndex(f => n < f.fim); if (kf > 0 && !telaHoje.rolou) { telaHoje.rolou = 1; requestAnimationFrame(() => { const t = $('#trilho'); t.scrollLeft = t.children[kf].offsetLeft - t.children[0].offsetLeft; }); }
   telaClima(); $('#bmala').hidden = n > PRIMEIRA + DIA;
 }
@@ -248,17 +250,22 @@ async function sincroniza(forca) {
   if (vista === 'programacao' || vista === 'ingresso' || vista === 'hoje') TELA[vista]();
 }
 
-/* Aulas: formulário (Run Club e LIS) ou "Quero participar" com fila calculada pela planilha de vagas */
+/* Aulas: inscrição por formulário (Running Tour e LIS) ou "Quero participar" com fila calculada pela planilha de vagas */
 const tipoAtv = i => cfg ? cfg[i.id]?.tipo || '' : i.atos || i.hi === 'Dia' || !['move', 'beach', 'ocean', 'connect'].includes(i.cat) ? '' : /run club|lis experience/i.test(i.t) ? 'formulario' : 'interesse';
+const formDe = id => /run-club|running/.test(id) ? 'running' : /lis-experience/.test(id) ? 'lis' : '';
 const SIT = { agendada: ['Agendada', 'Sua vaga está garantida.'], espera: ['Lista de espera', 'Você entra se alguém desistir.'], aguardando: ['Aguardando vaga', 'Avisamos se abrir vaga.'] };
-const chip = i => { const s = inter[i.id]; return s && SIT[s.situacao] ? `<span class="ja">${SIT[s.situacao][0]}${s.fila && s.situacao !== 'agendada' ? `, ${s.fila}º da fila` : ''}</span>, ` : ''; };
+const sitTxt = s => SIT[s.situacao] ? SIT[s.situacao][0] + (s.fila && s.situacao !== 'agendada' ? `, ${s.fila}º da fila` : '') : '';
+const chip = i => { const s = inter[i.id]; if (s && SIT[s.situacao]) return `<span class="ja">${sitTxt(s)}</span>, `; const t = tipoAtv(i); return ''; };
+const pill = i => inter[i.id] ? '' : (t => t && agora() < i.fim && apiOn !== false ? ` <span class="pv">${t === 'formulario' ? 'Inscrição' : 'Vagas limitadas'}</span>` : '')(tipoAtv(i));
 function acaoAtv(i) {
   const t = tipoAtv(i); if (!t || agora() > i.fim) return '';
-  if (t === 'formulario') { const f = cfg?.[i.id]?.form; return f ? `<a class="btn b2 atv" href="${esc(f)}" target="_blank" rel="noopener">Fazer inscrição</a>` : '<span>Inscrição por formulário. O link aparece aqui em breve.</span>'; }
-  if (apiOn === false) return '';
   const s = inter[i.id];
-  return s ? `<span class="st"><b>${SIT[s.situacao]?.[0] || ''}</b>${s.fila && s.situacao !== 'agendada' ? `, ${s.fila}º da fila` : ''}. ${SIT[s.situacao]?.[1] || ''}</span><button class="lk" data-aula="${i.id}" data-quer="0">Desistir da vaga</button>`
-    : `<button class="btn b2 atv" data-aula="${i.id}" data-quer="1">Quero participar</button>`;
+  if (s && SIT[s.situacao]) return `<span class="st"><b>${sitTxt(s)}</b>. ${SIT[s.situacao][1]}</span>${t === 'interesse' ? `<button class="lk" data-aula="${i.id}" data-quer="0">Desistir da vaga</button>` : '<span>Para cancelar a inscrição, fale com a gente em Ajuda.</span>'}`;
+  if (t === 'formulario') {
+    const f = cfg?.[i.id]?.form; if (f) return `<a class="btn b2 atv" href="${esc(f)}" target="_blank" rel="noopener">Fazer inscrição</a>`;
+    return formDe(i.id) && apiOn !== false ? `<button class="btn b2 atv" data-insc="${i.id}">Fazer inscrição</button>` : '<span>Inscrição pela organização. Fale com a gente em Ajuda.</span>';
+  }
+  return apiOn === false ? '' : `<button class="btn b2 atv" data-aula="${i.id}" data-quer="1">Quero participar</button>`;
 }
 async function queroAula(id, quer, b) {
   if (!perfil.token) { abreEntrada('Para pedir vaga nas aulas, entre com o e-mail da sua conta na Zig.'); return; }
@@ -267,12 +274,74 @@ async function queroAula(id, quer, b) {
   const j = await API('interesse', { token: perfil.token, atividade: id, quer });
   if (j.interesses) {
     inter = j.interesses; gravar('maravilha-inter', inter); const s = inter[id];
-    toast(!quer ? 'Vaga liberada' : s ? SIT[s.situacao][0] + (s.situacao === 'agendada' ? '. Até lá!' : s.fila ? `: ${s.fila}º da fila` : '') : 'Pedido enviado');
+    toast(!quer ? 'Vaga liberada' : s ? sitTxt(s) + (s.situacao === 'agendada' ? '. Até lá!' : '') : 'Pedido enviado');
     if (quer) favs.add(id), gravar('maravilha-favs', [...favs]);
   } else if (j.erro === 'sessao') { delete perfil.token; gravar('maravilha-perfil', perfil); abreEntrada('Sua sessão venceu. Entre de novo com o e-mail da Zig.'); }
   else toast(j.erro === 'rede' ? 'Sem internet. Tente de novo com sinal.' : 'Não deu certo agora. Tente de novo em instantes.');
   TELA[vista]?.();
 }
+
+/* Formulário de inscrição dentro do Guide. As respostas ficam só na memória até o envio; nada vai para o aparelho. */
+let insc = null; const respostas = {};
+const limpaR = s => s.replace(/\s*\*$/, ''), obrig = s => /\*$/.test(s);
+const fid = (k, n) => `f${k}_${n}`;
+function campo(c, k, n, R) {
+  const [tipo, rot, x = {}] = c, id = fid(k, n), v = R[rot] ?? (x.de ? perfil[x.de] || '' : ''), se = x.se ? ` data-se="${esc(JSON.stringify(x.se))}"` : x.seSim ? ' data-sesim="1"' : '';
+  const lab = `${esc(limpaR(rot))}${obrig(rot) ? '' : ' <small>(opcional)</small>'}`.replace(' (opcional) <small>(opcional)</small>', ' <small>(opcional)</small>');
+  const dica = x.dica ? `<small class="dica">${esc(x.dica)}</small>` : '';
+  if (tipo === 'info') return `<p class="sec info">${esc(rot)}</p>`;
+  if (tipo === 'termo') return `<details class="termo"><summary>Ler o ${esc(rot)}</summary>${x.map(t => `<p>${esc(t)}</p>`).join('')}</details>`;
+  if (tipo === 'ok') return `<label class="aceite"${se}><input type="checkbox" data-rot="${esc(rot)}" ${v === 'Sim' ? 'checked' : ''}><span>${esc(limpaR(rot))}</span></label>`;
+  if (tipo === 'op' || tipo === 'sn') { const ops = tipo === 'sn' ? ['Sim', 'Não'] : x; return `<fieldset class="q${tipo === 'sn' ? ' sn' : ''}"${se}><legend>${lab}</legend><div class="opc">${ops.map(o => `<label><input type="radio" name="${id}" value="${esc(o)}" data-rot="${esc(rot)}" ${v === o ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div></fieldset>`; }
+  const at = { txt: 'type="text"', tel: 'type="tel" inputmode="tel" autocomplete="tel"', data: 'type="date" min="1920-01-01" max="2026-12-31"', cpf: 'type="text" inputmode="numeric" maxlength="14"', area: '' }[tipo];
+  const ent = tipo === 'area' ? `<textarea id="${id}" rows="2" maxlength="1200" data-rot="${esc(rot)}">${esc(v)}</textarea>` : `<input id="${id}" ${at} maxlength="${tipo === 'cpf' ? 14 : 120}" ${x.ac ? `autocomplete="${x.ac}"` : ''} ${x.so ? 'readonly' : ''} data-rot="${esc(rot)}" value="${esc(v)}">`;
+  return `<div class="q"${se}><label for="${id}">${lab}</label>${dica}${ent}</div>`;
+}
+function abreInscricao(id) {
+  if (!perfil.token) { abreEntrada('Para se inscrever, entre com o e-mail da sua conta na Zig.'); return; }
+  const F = FORMS[formDe(id)]; if (!F) return; insc = { id, F }; const R = respostas[id] = respostas[id] || {};
+  $('#itit').textContent = F.nome; $('#iresumo').textContent = F.resumo; $('#ierro').textContent = '';
+  $('#icampos').innerHTML = F.secoes.map((s, k) => `<section class="isec"><h2>${esc(s.t)}</h2>${s.d ? `<p class="sec">${esc(s.d)}</p>` : ''}${s.c.map((c, n) => campo(c, k, n, R)).join('')}</section>`).join('');
+  visiveis(); $('#insc').showModal(); $('#insc').scrollTop = 0; $('#itit').focus({ preventScroll: true });
+}
+function guardaR() {
+  if (!insc) return; const R = respostas[insc.id];
+  $$('#icampos [data-rot]').forEach(e => { const k = e.dataset.rot; if (e.type === 'radio') { if (e.checked) R[k] = e.value; } else if (e.type === 'checkbox') R[k] = e.checked ? 'Sim' : ''; else R[k] = e.value; });
+}
+function visiveis() {
+  guardaR(); const R = insc ? respostas[insc.id] : {};
+  $$('#icampos [data-se]').forEach(e => { const [k, v] = JSON.parse(e.dataset.se); e.hidden = R[k] !== v; });
+  $$('#icampos .isec').forEach(s => { const sim = [...s.querySelectorAll('.sn input:checked')].some(x => x.value === 'Sim'); s.querySelectorAll('[data-sesim]').forEach(e => e.hidden = !sim); });
+}
+$('#icampos').addEventListener('change', visiveis); $('#icampos').addEventListener('input', guardaR);
+$('#icampos').addEventListener('input', e => { if (e.target.inputMode === 'numeric' && /CPF/.test(e.target.dataset.rot)) { const d = e.target.value.replace(/\D/g, '').slice(0, 11); e.target.value = d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); } });
+const fechaInsc = () => { guardaR(); $('#insc').close(); };
+$('#ifecha').onclick = fechaInsc; $('#insc').addEventListener('cancel', e => { e.preventDefault(); fechaInsc(); });
+$('#finsc').onsubmit = async e => {
+  e.preventDefault(); guardaR(); const R = respostas[insc.id], pares = [];
+  $$('#icampos .q, #icampos .aceite').forEach(b => b.classList.remove('falta'));
+  let falta = null;
+  insc.F.secoes.forEach((s, k) => s.c.forEach((c, n) => {
+    const [tipo, rot] = c; if (['info', 'termo'].includes(tipo)) return;
+    const el = $('#icampos').querySelector(`[data-rot="${CSS.escape(rot)}"]`), box = el && el.closest('.q,.aceite');
+    if (!box || box.hidden || box.closest('[hidden]')) return;
+    let v = (R[rot] || '').trim();
+    if (tipo === 'tel' && v && v.replace(/\D/g, '').length < 10) v = '';
+    if (tipo === 'data' && v && !(v >= '1920-01-01' && v <= '2026-12-31')) v = '';
+    if (tipo === 'cpf' && v && v.replace(/\D/g, '').length !== 11) { box.classList.add('falta'); falta = falta || box; return; }
+    if (obrig(rot) && !v) { box.classList.add('falta'); falta = falta || box; return; }
+    pares.push([limpaR(rot), tipo === 'data' && v ? v.split('-').reverse().join('/') : v]);
+  }));
+  if (falta) { $('#ierro').textContent = 'Faltam respostas obrigatórias. Os campos em vermelho precisam ser preenchidos.'; falta.scrollIntoView({ behavior: 'smooth', block: 'center' }); falta.querySelector('input,textarea')?.focus({ preventScroll: true }); return; }
+  pares.push(['Data do aceite', new Date().toLocaleString('pt-BR', { timeZone: 'America/Fortaleza' })]);
+  const b = $('#iok'); espera(b, 'Enviando…'); const j = await API('inscricao', { token: perfil.token, atividade: insc.id, respostas: pares }); solta(b);
+  if (j.interesses) {
+    inter = j.interesses; gravar('maravilha-inter', inter); favs.add(insc.id); gravar('maravilha-favs', [...favs]);
+    delete respostas[insc.id]; $('#ierro').textContent = ''; $('#insc').close(); const s = inter[insc.id]; toast('Inscrição enviada' + (s ? `: ${sitTxt(s).toLowerCase()}` : '')); TELA[vista]?.(); return;
+  }
+  if (j.erro === 'sessao') { delete perfil.token; gravar('maravilha-perfil', perfil); $('#insc').close(); abreEntrada('Sua sessão venceu. Entre de novo e as suas respostas continuam aqui.'); return; }
+  $('#ierro').textContent = j.erro === 'rede' ? 'Sem internet. Suas respostas continuam aqui; tente de novo com sinal.' : 'Não conseguimos enviar agora. Suas respostas continuam aqui; tente de novo em instantes.';
+};
 
 /* Ingresso */
 const nomeIng = x => (x.pacote || (x.festa != null ? festas[x.festa].t + ', ' + dm(festas[x.festa].dia.data) : x.outro || 'Ingresso')) + (x.cortesia ? ' (cortesia)' : '');
@@ -364,6 +433,7 @@ document.addEventListener('click', e => {
   if (b.id === 'bedita') abreEntrada(perfil.zig ? 'Entre de novo com o e-mail da sua conta na Zig.' : '');
   if (b.id === 'bzigin') abreEntrada('Use o e-mail da sua conta na Zig.');
   if (s.aula) queroAula(s.aula, s.quer === '1', b);
+  if (s.insc) abreInscricao(s.insc);
   if (b.id === 'bsai') { if (b.dataset.ok) sair(); else { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar nome, ingressos e agenda'; } }
   if (s.ass) { assunto = s.ass; guardaSac(); pintaAss(); $('#serro').textContent = ''; }
   if (s.sac) { assunto = s.sac; guardaSac(); pintaAss(); vai('atendimento'); }

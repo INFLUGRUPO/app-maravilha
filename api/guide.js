@@ -1,12 +1,12 @@
 // Ponte entre o Guide e o Apps Script da planilha de vagas (ferramentas/guide-apps-script.gs).
 // O endereço e a chave do script ficam só nas variáveis da Vercel: GUIDE_SCRIPT_URL e GUIDE_SCRIPT_CHAVE.
-const ACOES = ['config', 'codigo', 'entrar', 'meus', 'interesse'];
+const ACOES = ['config', 'codigo', 'entrar', 'meus', 'interesse', 'inscricao'];
 const corta = (s, n) => String(s ?? '').slice(0, n);
 
 async function corpo(req) {
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string') { try { return JSON.parse(req.body); } catch { return {}; } }
-  let t = ''; for await (const c of req) { t += c; if (t.length > 4000) break; }
+  let t = ''; for await (const c of req) { t += c; if (t.length > 40000) break; }
   try { return JSON.parse(t || '{}'); } catch { return {}; }
 }
 
@@ -20,6 +20,7 @@ module.exports = async (req, res) => {
   if (!ACOES.includes(acao)) { res.statusCode = 400; return res.end('{"erro":"acao"}'); }
   if (acao !== 'config' && req.method !== 'POST') { res.statusCode = 405; return res.end('{"erro":"metodo"}'); }
   const envio = { chave: CHAVE, acao, email: corta(q.email, 120), codigo: corta(q.codigo, 10), token: corta(q.token, 400), atividade: corta(q.atividade, 120), quer: q.quer === true };
+  if (acao === 'inscricao') envio.respostas = Array.isArray(q.respostas) ? q.respostas.slice(0, 80).map(r => [corta(r && r[0], 120), corta(r && r[1], 1500)]) : [];
   try {
     const r = await fetch(URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(envio), redirect: 'follow', signal: AbortSignal.timeout(25000) });
     const t = await r.text(); const j = JSON.parse(t);

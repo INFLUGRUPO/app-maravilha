@@ -8,6 +8,7 @@
  *  - entrar:    confere o código e devolve nome, ingressos (sem QR code) e uma sessão assinada.
  *  - meus:      com a sessão, devolve os ingressos atualizados e a situação de cada interesse.
  *  - interesse: com a sessão, marca ou desmarca interesse numa aula e devolve a posição.
+ *  - inscricao: com a sessão, grava as respostas do formulário (aba Inscrições) e põe a pessoa na fila da atividade.
  *  - config:    devolve as aulas, vagas e links de formulário da aba Aulas (sem dados pessoais).
  * Nunca lê nem devolve ticket_code, access_code, CPF, telefone ou valores.
  */
@@ -44,6 +45,7 @@ function trata(q) {
     if (q.acao === 'entrar') return entrar(q.email, q.codigo);
     if (q.acao === 'meus') return meus(sessao(q.token));
     if (q.acao === 'interesse') return interesse(sessao(q.token), String(q.atividade || ''), q.quer === true);
+    if (q.acao === 'inscricao') return inscricao(sessao(q.token), String(q.atividade || ''), q.respostas);
     return { erro: 'acao' };
   } catch (x) { return { erro: String(x && x.message || x) }; }
 }
@@ -182,3 +184,32 @@ function interesse(email, id, quer) {
   return meus(email);
 }
 function aba(n) { return SpreadsheetApp.getActive().getSheetByName(n); }
+
+/* ---------- Inscrição por formulário (Running Tour, LIS) ---------- */
+// Grava na aba "Inscrições" (criada na primeira vez). Uma coluna por pergunta, pelo texto da pergunta.
+// Tem dados de saúde: compartilhe esta planilha só com quem avalia a segurança das atividades.
+function inscricao(email, id, respostas) {
+  const a = aulas()[id];
+  if (!a || a.tipo !== 'formulario') return { erro: 'atividade' };
+  if (!Array.isArray(respostas) || !respostas.length || JSON.stringify(respostas).length > 30000) return { erro: 'respostas' };
+  const pares = respostas.slice(0, 80).map(r => [String(r[0] || '').replace(/\s*\*$/, '').slice(0, 120), String(r[1] == null ? '' : r[1]).slice(0, 1500)]).filter(r => r[0]);
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const ss = SpreadsheetApp.getActive();
+    const s = ss.getSheetByName('Inscrições') || ss.insertSheet('Inscrições');
+    const fixos = ['Quando', 'E-mail do login', 'id', 'Atividade', 'Dia'];
+    let cab = s.getLastRow() ? s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0].map(String) : [];
+    if (!cab.length) { cab = fixos.slice(); s.getRange(1, 1, 1, cab.length).setValues([cab]).setFontWeight('bold'); s.setFrozenRows(1); }
+    pares.forEach(([k]) => { if (cab.indexOf(k) < 0) { cab.push(k); s.getRange(1, cab.length).setValue(k).setFontWeight('bold'); } });
+    const linha = cab.map(() => '');
+    [new Date(), email, id, a.nome, a.dia].forEach((v, i) => linha[i] = v);
+    pares.forEach(([k, v]) => linha[cab.indexOf(k)] = v.replace(/^[=+\-@]/, "'$&"));
+    s.appendRow(linha);
+    const f = aba('Interesse'), v = f.getDataRange().getValues();
+    if (!v.some((l, i) => i > 0 && l[1] === email && l[3] === id && l[7] === 'ativo')) {
+      const p = perfil(email); f.appendRow([new Date(), email, p ? p.nome : '', id, a.dia, a.hora, a.nome, 'ativo', '']);
+    }
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return Object.assign(meus(email), { inscrito: id });
+}

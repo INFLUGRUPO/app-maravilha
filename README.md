@@ -37,3 +37,7 @@ Na primeira abertura, o app pede o nome e os ingressos comprados (tela `#entrada
 - Login: a pessoa digita o e-mail da conta na Zig e recebe um código de 6 números (vale 10 min). O Apps Script `ferramentas/guide-apps-script.gs` confere a planilha "Réveillon Maravilha 2027 - Base Zig" e devolve só nome e ingressos. Nunca lê ticket_code, access_code, CPF, telefone ou valores.
 - Aulas: planilha "Guide Maravilha 2027 - Vagas e interesse nas aulas" (id 1uPFrltpSnU7L-R1zcZ_JPU9Z05tjC2KYYFYbUQ64rhY). Aba Aulas: tipo (interesse ou formulario), vagas, fim da lista de espera, link do formulário. Aba Interesse: pedidos (o script escreve). Aba Mapa de calor: contagem por aula.
 - Ponte: `api/guide.js`. Precisa das variáveis da Vercel GUIDE_SCRIPT_URL e GUIDE_SCRIPT_CHAVE. Sem elas, o login cai na entrada manual e os botões de vaga somem.
+
+## Programação oficial e inscrições
+- Esportes e wellness: `ferramentas/programacao_oficial.mjs` (conferida em 25/12 com a planilha oficial Central de Resultados e com as artes do design; quando divergem, valem as artes). Rodar `node ferramentas/programacao_oficial.mjs` regera dados.js e api/_dados.json e grava em /tmp/aulas2.json as linhas para a aba Aulas.
+- Inscrição dentro do Guide (Run Club e LIS): perguntas em `formularios.js`; respostas vão para a aba "Inscrições" da planilha de vagas (criada pelo script na primeira inscrição). Tem dados de saúde: compartilhar só com quem avalia a segurança.
