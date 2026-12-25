@@ -75,8 +75,8 @@ const novos = A.map(([d, a, b, t, cat, local, info, vagas, tipo]) => {
   return { id: d + '-' + slug(t), t, cat, local, lugar: lugar(local), info: info + (tipo === 'f' ? ' · inscrição pelo Guide' : ''), hi: a, ate: 'até ' + b, ini: base(d) + m(a) * MIN, fim: base(d) + m(b) * MIN, _v: vagas, _t: tipo, _d: d };
 });
 const fixos = velho.dias.flatMap(d => d.itens.filter(i => i.atos || d.data === '2026-12-26' || i.id === '2026-12-28-samba-sunset').map(i => (delete i.dia, { ...i, _d: d.data })));
-// Line-up do Luau conforme a aba Programação Festas
-fixos.forEach(i => { if (i.atos) i.atos.forEach(x => { if (/Lorio/.test(x.n)) x.n = 'Lorio, Cinthya Luz e Coletivo Missa'; }); });
+// Line-up do Luau conforme a aba Programação Festas, sem Rodrigo Sá (Coletivo Missa), confirmado em 25/12
+fixos.forEach(i => { if (i.atos) i.atos.forEach(x => { if (/Lorio/.test(x.n)) x.n = 'Lorio e Cynthia Luz'; }); });
 const todos = [...fixos, ...novos], datas = [...new Set(todos.map(i => i._d))].sort();
 const dias = datas.map(d => ({ data: d, semana: SEM[new Date(d + 'T12:00:00-03:00').getUTCDay()], itens: todos.filter(i => i._d === d).sort((x, y) => x.ini - y.ini || x.t.localeCompare(y.t)).map(({ _d, _v, _t, ...i }) => i) }));
 const ids = dias.flatMap(d => d.itens.map(i => i.id)); if (new Set(ids).size !== ids.length) throw new Error('id repetido: ' + ids.filter((x, k) => ids.indexOf(x) !== k));
