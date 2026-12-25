@@ -1,7 +1,8 @@
 /**
  * Guide Maravilha: login por e-mail da Zig e interesse nas aulas.
- * Instale na planilha "Guide Maravilha 2027 - Vagas e interesse nas aulas" (Extensões > Apps Script),
- * com a conta que tem acesso à planilha "Réveillon Maravilha 2027 - Base Zig".
+ * Pode ficar dentro da planilha de vagas (Extensões > Apps Script) ou num projeto próprio em script.google.com.
+ * A conta que implanta precisa editar a planilha de vagas e ler a "Réveillon Maravilha 2027 - Base Zig".
+ * Fora da planilha, rode a função configurar pelo editor e leia a chave em Execuções (Registro de execução).
  *
  * O que ele faz:
  *  - codigo:    recebe um e-mail; se houver ingresso para ele na Base Zig, envia um código de 6 dígitos (vale 10 min).
@@ -13,6 +14,8 @@
  * Nunca lê nem devolve ticket_code, access_code, CPF, telefone ou valores.
  */
 const BASE_ZIG = '1whqPKxdaJsO5ABdFzWMXIgSZhZ2kTTAnH0nGhWwH7Ik';
+const VAGAS = '1uPFrltpSnU7L-R1zcZ_JPU9Z05tjC2KYYFYbUQ64rhY'; // Guide Maravilha 2027 - Vagas e interesse nas aulas
+const planilha = () => SpreadsheetApp.openById(VAGAS);
 // Remetente que o cliente vê. A implantação principal roda na própria conta reveillonmaravilha@gmail.com (o e-mail sai dela).
 // Uma implantação reserva, em outra conta, envia com este nome e com respostas para este endereço quando a principal atinge o limite diário.
 const REMETENTE = 'reveillonmaravilha@gmail.com', NOME_REMETENTE = 'Réveillon Maravilha';
@@ -28,13 +31,15 @@ function configurar() {
   MailApp.getRemainingDailyQuota(); GmailApp.getAliases(); // pede as autorizações de envio de e-mail agora
   const de = GmailApp.getAliases().indexOf(REMETENTE) >= 0 ? 'Os códigos saem como ' + REMETENTE + '.' : 'Os códigos saem desta conta, com respostas para ' + REMETENTE + '. Para sair como ' + REMETENTE + ', adicione-o em Gmail > Configurações > Contas > Enviar e-mail como.';
   const msg = 'Chave para a Vercel (GUIDE_SCRIPT_CHAVE):\n\n' + PROPS.getProperty('CHAVE') + '\n\nNão coloque esta chave na planilha nem envie por e-mail.\n\n' + de;
-  try { SpreadsheetApp.getUi().alert(msg); } catch (e) { Logger.log(msg); }
+  aviso(msg);
 }
 function testarBase() {
   const t = tabela();
   const n = new Set(t.linhas.map(l => l.email)).size;
-  SpreadsheetApp.getUi().alert('Base Zig lida: ' + t.linhas.length + ' ingressos, ' + n + ' e-mails. Envios de e-mail restantes hoje: ' + MailApp.getRemainingDailyQuota());
+  aviso('Base Zig lida: ' + t.linhas.length + ' ingressos, ' + n + ' e-mails. Envios de e-mail restantes hoje: ' + MailApp.getRemainingDailyQuota());
 }
+
+function aviso(m) { try { SpreadsheetApp.getUi().alert(m); } catch (e) { Logger.log(m); console.log(m); } }
 
 function doPost(e) { let q = {}; try { q = JSON.parse(e.postData.contents || '{}'); } catch (x) {} return saida(trata(q)); }
 function doGet() { return saida({ erro: 'use POST' }); }
@@ -151,7 +156,7 @@ function perfil(email) {
 function aulas() {
   const c = CacheService.getScriptCache(), salvo = c.get('aulas');
   if (salvo) return JSON.parse(salvo);
-  const v = SpreadsheetApp.getActive().getSheetByName('Aulas').getDataRange().getDisplayValues().slice(1), r = {};
+  const v = planilha().getSheetByName('Aulas').getDataRange().getDisplayValues().slice(1), r = {};
   v.forEach(l => {
     const id = String(l[0]).trim(); if (!id || /^n/i.test(String(l[8]).trim())) return;
     const tipo = /form/i.test(l[4]) ? 'formulario' : 'interesse';
@@ -189,7 +194,7 @@ function interesse(email, id, quer) {
   } finally { lock.releaseLock(); }
   return meus(email);
 }
-function aba(n) { return SpreadsheetApp.getActive().getSheetByName(n); }
+function aba(n) { return planilha().getSheetByName(n); }
 
 /* ---------- Inscrição por formulário (Running Tour, LIS) ---------- */
 // Grava na aba "Inscrições" (criada na primeira vez). Uma coluna por pergunta, pelo texto da pergunta.
@@ -201,7 +206,7 @@ function inscricao(email, id, respostas) {
   const pares = respostas.slice(0, 80).map(r => [String(r[0] || '').replace(/\s*\*$/, '').slice(0, 120), String(r[1] == null ? '' : r[1]).slice(0, 1500)]).filter(r => r[0]);
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
-    const ss = SpreadsheetApp.getActive();
+    const ss = planilha();
     const s = ss.getSheetByName('Inscrições') || ss.insertSheet('Inscrições');
     const fixos = ['Quando', 'E-mail do login', 'id', 'Atividade', 'Dia'];
     let cab = s.getLastRow() ? s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0].map(String) : [];

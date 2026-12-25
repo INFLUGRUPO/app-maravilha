@@ -1,5 +1,5 @@
 // Ponte entre o Guide e o Apps Script da planilha de vagas (ferramentas/guide-apps-script.gs).
-// O endereço e a chave do script ficam só nas variáveis da Vercel: GUIDE_SCRIPT_URL, GUIDE_SCRIPT_CHAVE e, opcional, GUIDE_SCRIPT_URL_RESERVA.
+// Endereços e chaves ficam só nas variáveis da Vercel: GUIDE_SCRIPT_URL, GUIDE_SCRIPT_CHAVE e, opcionais, GUIDE_SCRIPT_URL_RESERVA e GUIDE_SCRIPT_CHAVE_RESERVA.
 const ACOES = ['config', 'codigo', 'entrar', 'meus', 'interesse', 'inscricao'];
 const corta = (s, n) => String(s ?? '').slice(0, n);
 
@@ -21,11 +21,15 @@ module.exports = async (req, res) => {
   if (acao !== 'config' && req.method !== 'POST') { res.statusCode = 405; return res.end('{"erro":"metodo"}'); }
   const envio = { chave: CHAVE, acao, email: corta(q.email, 120), codigo: corta(q.codigo, 10), token: corta(q.token, 400), atividade: corta(q.atividade, 120), quer: q.quer === true };
   if (acao === 'inscricao') envio.respostas = Array.isArray(q.respostas) ? q.respostas.slice(0, 80).map(r => [corta(r && r[0], 120), corta(r && r[1], 1500)]) : [];
-  const chama = async u => JSON.parse(await (await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(envio), redirect: 'follow', signal: AbortSignal.timeout(25000) })).text());
+  // Principal: script da conta do Réveillon. Reserva: script da atendimento3 (mesma planilha de vagas, chave própria).
+  // Cada um só reconhece os códigos e as sessões que ele mesmo criou, então o Guide tenta o outro quando faz sentido.
+  const RES = process.env.GUIDE_SCRIPT_URL_RESERVA, CRES = process.env.GUIDE_SCRIPT_CHAVE_RESERVA || CHAVE;
+  const chama = async (u, k) => { try { return JSON.parse(await (await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...envio, chave: k }), redirect: 'follow', signal: AbortSignal.timeout(25000) })).text()); } catch { return { erro: 'fora' }; } };
+  const tentaReserva = j => RES && (j.erro === 'fora' || j.erro === 'chave' || (acao === 'codigo' && j.erro === 'cota') || (acao === 'entrar' && j.erro === 'expirou') || (['meus', 'interesse', 'inscricao'].includes(acao) && j.erro === 'sessao'));
   try {
-    let j = await chama(URL);
-    // Limite diário de e-mails da conta principal: a implantação reserva (outra conta, mesmo script) envia o código.
-    if (j.erro === 'cota' && process.env.GUIDE_SCRIPT_URL_RESERVA) j = await chama(process.env.GUIDE_SCRIPT_URL_RESERVA);
+    let j = await chama(URL, CHAVE);
+    if (tentaReserva(j)) { const r = await chama(RES, CRES); if (!r.erro || j.erro === 'fora' || j.erro === 'chave' || r.erro !== 'fora') j = r; }
+    if (j.erro === 'fora') throw 0;
     if (j.erro === 'chave') { res.statusCode = 503; return res.end('{"erro":"desligado"}'); }
     if (acao === 'config' && j.config) res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
     res.end(JSON.stringify(j));
