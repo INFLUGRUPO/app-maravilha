@@ -90,6 +90,8 @@ summary::-webkit-details-marker{display:none}.ln svg{flex:none;width:22px;height
 .opc{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.opc button{min-height:44px;padding:0 15px;border-radius:22px;box-shadow:inset 0 0 0 1px var(--fio);font-size:14px}.opc [aria-pressed=true]{background:light-dark(#264a56,#f6e9d6);color:light-dark(#fff,#17323b)}#minhas:not(:empty){padding-top:14px}
 
 #dono:not(:empty){padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid #264a5640}.bilhete #dono h2{font-size:21px;overflow-wrap:anywhere}.bilhete #dono p{font-size:15px;max-width:none}.bilhete .seg-av{max-width:27ch}.bilhete .lojas a{padding-left:0}
+.bilhete .seg-tx{font-size:14px;max-width:none;margin-top:6px}.bilhete .fonte{font-size:13px;opacity:.75;margin-top:4px}.it .mais .atv{margin:6px 0 2px;min-height:44px;width:auto;justify-self:start;padding:8px 20px}.it .mais .st{color:var(--petr)}.it .mais .lk{justify-self:start;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--onda);min-height:44px;padding:6px 0;color:var(--petr)}.ecorpo form>.btn:first-of-type{margin-top:22px}
+.nota .lk{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--onda);color:var(--petr)}
 .acoes{display:flex;flex-wrap:wrap;gap:0 24px;padding-top:8px}.acoes .lk{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--onda);font-size:14px;text-align:left;min-height:44px}
 
 /* Entrada */

@@ -31,3 +31,9 @@ Na primeira abertura, o app pede o nome e os ingressos comprados (tela `#entrada
 
 ## Página para baixar o app
 `baixar/index.html`, em https://app-maravilha.vercel.app/baixar. É o link de divulgação (Instagram, site, QR code `qr-baixar.svg`). Reconhece o aparelho: no Android, o botão abre a instalação; no iPhone, mostra os passos; dentro do Instagram, Facebook ou TikTok, ensina a abrir no navegador; no computador, mostra o QR. Se o endereço mudar, troque `LINK`, as tags `og:` e gere o QR de novo.
+
+## Guide Maravilha: login por e-mail e vagas nas aulas
+- O app se chama Guide Maravilha (o endereço continua app-maravilha.vercel.app).
+- Login: a pessoa digita o e-mail da conta na Zig e recebe um código de 6 números (vale 10 min). O Apps Script `ferramentas/guide-apps-script.gs` confere a planilha "Réveillon Maravilha 2027 - Base Zig" e devolve só nome e ingressos. Nunca lê ticket_code, access_code, CPF, telefone ou valores.
+- Aulas: planilha "Guide Maravilha 2027 - Vagas e interesse nas aulas" (id 1uPFrltpSnU7L-R1zcZ_JPU9Z05tjC2KYYFYbUQ64rhY). Aba Aulas: tipo (interesse ou formulario), vagas, fim da lista de espera, link do formulário. Aba Interesse: pedidos (o script escreve). Aba Mapa de calor: contagem por aula.
+- Ponte: `api/guide.js`. Precisa das variáveis da Vercel GUIDE_SCRIPT_URL e GUIDE_SCRIPT_CHAVE. Sem elas, o login cai na entrada manual e os botões de vaga somem.

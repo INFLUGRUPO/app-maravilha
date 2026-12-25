@@ -36,8 +36,9 @@ const FAQ = [
   ['Posso levar o meu equipamento?', 'Pode. A organização não se responsabiliza por danos, perdas ou extravios.'],
   ['O ingresso é transferível? E se eu precisar cancelar?', 'O ingresso é pessoal e intransferível. O cancelamento é pedido direto à Zig, em até 7 dias úteis após a compra, e não é aceito nas 48 horas antes do início do evento, em 26/12.'],
   ['O que tem na vila?', 'Mercados, farmácias, restaurantes, lojas e serviços essenciais. No fim do ano a vila enche, então resolva compras e reservas cedo.'],
-  ['O app guarda os meus dados?', 'O nome, os ingressos que você informa e a sua agenda ficam salvos só no seu aparelho. Se trocar de celular ou limpar o navegador, é só preencher de novo. Para apagar, abra Meu ingresso e toque em Sair e apagar meus dados.'],
-  ['O app funciona sem internet?', 'A programação, a sua agenda e as informações abrem sem sinal depois do primeiro acesso. Avisos novos, mapa completo e ingresso precisam de internet.']
+  ['O Guide guarda os meus dados?', 'O seu nome, os seus ingressos e a sua agenda ficam salvos no seu aparelho. Quando você pede vaga numa aula, o seu nome e e-mail vão para a lista da equipe. Se trocar de celular ou limpar o navegador, é só entrar de novo. Para apagar, abra Meu ingresso e toque em Sair e apagar meus dados.'],
+  ['Como funcionam as vagas nas aulas?', 'Nas aulas com vagas limitadas, abra a atividade na programação e toque em Quero participar. Quem pede primeiro fica agendado; depois vem a lista de espera e, por fim, quem aguarda vaga. Se não puder ir, toque em Desistir da vaga para liberar o lugar. A Maravilha Run Club e a LIS Experience têm inscrição por formulário, no botão da atividade.'],
+  ['O Guide funciona sem internet?', 'A programação, a sua agenda e as informações abrem sem sinal depois do primeiro acesso. Avisos novos, mapa completo e ingresso precisam de internet.']
 ];
 
 let favs = new Set(ler('maravilha-favs', [])), vis = 'dias', filtro = 'tudo', busca = '', vista = '';
@@ -57,7 +58,7 @@ const seta = '<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg>';
 const fav = i => `<button class="fav" data-fav="${i.id}" aria-pressed="${favs.has(i.id)}" aria-label="Salvar ${esc(i.t)} na agenda">${ic('cor')}</button>`;
 const item = (i, av = '', quando = '') => {
   const n = agora(), ja = n >= i.ini && n < i.fim && i.hi !== 'Dia', dur = /^até/.test(i.ate) ? i.hi + ' ' + i.ate : i.hi === 'Dia' ? 'Dia todo' : i.hi + ' ' + i.ate;
-  return `<div class="it"><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3><p>${ja ? '<span class="ja">Agora</span>, ' : quando ? quando + ', ' : ''}${esc(i.local)}</p>${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${i.info ? `<span>${esc(i.info[0].toUpperCase() + i.info.slice(1)).replace(/ · /g, '<br>')}</span>` : ''}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}</div></details>${fav(i)}</div>`;
+  return `<div class="it"><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3><p>${chip(i)}${ja ? '<span class="ja">Agora</span>, ' : quando ? quando + ', ' : ''}${esc(i.local)}</p>${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${i.info ? `<span>${esc(i.info[0].toUpperCase() + i.info.slice(1)).replace(/ · /g, '<br>')}</span>` : ''}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}${acaoAtv(i)}</div></details>${fav(i)}</div>`;
 };
 const rotulo = d => { const k = Math.round((base(d) - base(iso(agora()))) / DIA); return k === 0 ? 'Hoje' : k === 1 ? 'Amanhã' : dm(d); };
 
@@ -151,7 +152,7 @@ function telaProg() {
     const l = [...favs].map(x => porId[x]).filter(Boolean).sort((a, b) => a.ini - b.ini);
     $('#v-agenda').innerHTML = l.length ? `<a class="btn b2" href="api/agenda?ids=${l.map(i => i.id).join(',')}">Pôr no calendário do celular</a><p class="nota">O calendário lembra você 30 minutos antes das atividades e 1 hora antes das festas. Se mudar a agenda, toque de novo.</p>`
       + '<div class="cols">' + dias.filter(d => l.some(i => i.dia === d)).map(d => `<div class="per"><p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => { const c = i.hi !== 'Dia' && l.find(o => o !== i && o.hi !== 'Dia' && o.ini < i.fim && i.ini < o.fim); return item(i, c ? 'Coincide com ' + c.t : ''); }).join('')}</div>`).join('') + '</div>'
-      : '<p class="vazio">Toque no coração do que você não quer perder. Se preferir, entre com o seu nome e o que comprou e o app traz as suas festas.</p><a class="btn b2" href="#ingresso">Ir para Meu ingresso</a>';
+      : '<p class="vazio">Toque no coração do que você não quer perder. Se preferir, entre com o e-mail da Zig e o Guide traz as suas festas.</p><a class="btn b2" href="#ingresso">Ir para Meu ingresso</a>';
   }
 }
 
@@ -166,17 +167,63 @@ const pintaE = () => {
 };
 $('#epac').innerHTML = Object.keys(PACOTES).map(p => `<button type="button" data-ep="${p}">${p}</button>`).join('');
 $('#efes').innerHTML = festas.map((f, k) => `<button type="button" data-ef="${k}">${esc(f.t)}, ${dm(f.dia.data)}</button>`).join('');
-function abreEntrada() {
-  ras = { pac: [...perfil.pac], av: [...perfil.av] }; $('#enome').value = perfil.nome;
-  $('#etit').textContent = perfil.nome ? 'Seus dados' : 'Boas-vindas'; $('#eok').textContent = perfil.nome ? 'Salvar' : 'Entrar'; $('#epula').textContent = perfil.nome ? 'Cancelar' : 'Ver o app sem entrar';
-  pintaE(); $('#entrada').showModal(); $('#entrada').scrollTop = 0; $('#etit').focus({ preventScroll: true });
+
+/* Login com o e-mail da Zig: o servidor confere a Base Zig e manda um código. Só nome e ingressos voltam, nunca o QR code. */
+const API = async (acao, d = {}) => {
+  try {
+    const r = await fetch('api/guide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao, ...d }) });
+    const j = await r.json().catch(() => ({ erro: 'fora' })); if (r.status === 503) { apiOn = false; j.erro = 'desligado'; } return j;
+  } catch { return { erro: 'rede' }; }
+};
+let apiOn = null, cfg = ler('maravilha-aulas', null), inter = ler('maravilha-inter', {}), eEmail = '', motivo = '';
+const er = t => $('#eerro').textContent = t;
+function passo(k, foco) { ['e1', 'e2', 'fentra'].forEach(x => $('#' + x).hidden = x !== k); er(''); $('#etit').textContent = k === 'fentra' ? (perfil.nome ? 'Seus dados' : 'Boas-vindas') : 'Entre no Guide'; if (foco) setTimeout(() => $(foco).focus(), 60); }
+function abreEntrada(texto) {
+  ras = { pac: [...perfil.pac], av: [...perfil.av] }; $('#enome').value = perfil.zig ? '' : perfil.nome; $('#email').value = perfil.email || eEmail;
+  $('#eok').textContent = perfil.nome && !perfil.zig ? 'Salvar' : 'Entrar'; $$('[data-pula]').forEach(b => b.textContent = perfil.nome ? 'Cancelar' : 'Ver o Guide sem entrar');
+  pintaE(); passo(perfil.nome && !perfil.zig && !texto ? 'fentra' : 'e1'); if (texto) er(texto);
+  $('#entrada').showModal(); $('#entrada').scrollTop = 0; $('#etit').focus({ preventScroll: true });
 }
 function fechaEntrada() { $('#entrada').close(); if (!perfil.nome) { perfil.pulou = true; gravar('maravilha-perfil', perfil); } }
-$('#epula').onclick = fechaEntrada; $('#entrada').addEventListener('cancel', e => { e.preventDefault(); fechaEntrada(); });
+$$('[data-pula]').forEach(b => b.onclick = fechaEntrada); $('#entrada').addEventListener('cancel', e => { e.preventDefault(); fechaEntrada(); });
+$('#emanual').onclick = () => passo('fentra', '#enome'); $('#evolta').onclick = () => passo('e1', '#email'); $('#etroca').onclick = () => passo('e1', '#email');
+const espera = (b, t) => { b.disabled = true; b.dataset.t = b.dataset.t || b.textContent; b.textContent = t; }, solta = b => { b.disabled = false; b.textContent = b.dataset.t; };
+let tReenv;
+function reenvio() { const b = $('#ereenv'); let s = 60; b.disabled = true; clearInterval(tReenv); const p = () => { b.textContent = s > 0 ? `Reenviar código em ${s}s` : 'Reenviar código'; if (s-- <= 0) { b.disabled = false; clearInterval(tReenv); } }; p(); tReenv = setInterval(p, 1000); }
+async function pedeCodigo() {
+  const email = $('#email').value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { er('Confira o e-mail. Ele precisa ter @ e um domínio, como nome@gmail.com.'); $('#email').focus(); return; }
+  const b = $('#e1ok'); espera(b, 'Enviando…'); const j = await API('codigo', { email }); solta(b);
+  if (j.erro === 'desligado') { passo('fentra', '#enome'); er('O login por e-mail ainda não está disponível. Por enquanto, entre sem e-mail.'); return; }
+  if (j.erro === 'rede') return er('Sem internet. Tente de novo quando tiver sinal.');
+  if (j.erro) return er('Não conseguimos enviar agora. Tente de novo em instantes.');
+  eEmail = email; $('#emostra').textContent = email; $('#ecod').value = ''; passo('e2', '#ecod'); reenvio();
+  if (j.espere) er('Já enviamos um código há menos de 1 minuto. Confira o seu e-mail.');
+}
+$('#e1').onsubmit = e => { e.preventDefault(); pedeCodigo(); };
+$('#ereenv').onclick = async () => { $('#email').value = eEmail; const j = await API('codigo', { email: eEmail }); er(j.erro ? 'Não conseguimos reenviar agora.' : 'Enviamos um novo código. Se ele não chegar, confira se este é o e-mail da sua conta na Zig.'); reenvio(); };
+$('#e2').onsubmit = async e => {
+  e.preventDefault(); const codigo = $('#ecod').value.replace(/\D/g, '');
+  if (codigo.length !== 6) { er('O código tem 6 números.'); $('#ecod').focus(); return; }
+  const b = $('#e2ok'); espera(b, 'Conferindo…'); const j = await API('entrar', { email: eEmail, codigo }); solta(b);
+  const msg = { codigo: `Código incorreto.${j.restam ? ` Restam ${j.restam} tentativas.` : ''}`, expirou: 'Esse código venceu ou não é deste e-mail. Toque em Reenviar código.', tentativas: 'Muitas tentativas. Peça um novo código.',
+    'sem-ingresso': 'Não encontramos ingresso para este e-mail. Use o e-mail da sua conta na Zig.', rede: 'Sem internet. Tente de novo quando tiver sinal.' };
+  if (!j.perfil) return er(msg[j.erro] || 'Não deu certo agora. Tente de novo em instantes.');
+  aplicaZig(j.perfil, eEmail, j.token); $('#entrada').close(); mostra(true); sincroniza(true);
+  toast(`Olá, ${perfil.nome.split(' ')[0] || 'boas-vindas'}! Suas festas estão na agenda`);
+};
+function aplicaZig(p, email, token) {
+  const ing = (p.ingressos || []).filter(x => x.pacote || x.festa != null || x.outro), meus = ing.filter(x => !x.para), bs = meus.length ? meus : ing;
+  const pac = [...new Set(bs.filter(x => PACOTES[x.pacote]).map(x => x.pacote))], av = [...new Set(bs.filter(x => x.festa != null).map(x => x.festa))].sort();
+  if (av.length) pac.push(AVULSO);
+  const antes = minhasFestas(); perfil = { nome: p.nome || perfil.nome || 'Você', pac, av, email, token: token || perfil.token, ing, zig: true };
+  const depois = minhasFestas(); antes.forEach(k => depois.includes(k) || favs.delete(festas[k].id)); depois.forEach(k => antes.includes(k) || favs.add(festas[k].id));
+  gravar('maravilha-perfil', perfil); gravar('maravilha-favs', [...favs]); if (!$('#snome').value) { $('#snome').value = perfil.nome; guardaSac(); }
+}
 $('#fentra').onsubmit = e => {
-  e.preventDefault(); const nome = $('#enome').value.trim().replace(/\s+/g, ' '), er = t => $('#eerro').textContent = t;
+  e.preventDefault(); const nome = $('#enome').value.trim().replace(/\s+/g, ' ');
   if (nome.length < 2) { er('Escreva o seu nome.'); $('#enome').focus(); return; }
-  if (!ras.pac.length) return er('Escolha o que você comprou. Se ainda não comprou, toque em Ver o app sem entrar.');
+  if (!ras.pac.length) return er('Escolha o que você comprou. Se ainda não comprou, toque em Ver o Guide sem entrar.');
   if (ras.pac.includes(AVULSO) && !ras.av.length) return er('Escolha as festas do seu ingresso avulso.');
   const antes = minhasFestas(); perfil = { nome, pac: Object.keys(PACOTES).filter(p => ras.pac.includes(p)), av: ras.pac.includes(AVULSO) ? [...ras.av].sort() : [] };
   const depois = minhasFestas(); antes.forEach(k => depois.includes(k) || favs.delete(festas[k].id)); depois.forEach(k => antes.includes(k) || favs.add(festas[k].id));
@@ -184,17 +231,57 @@ $('#fentra').onsubmit = e => {
   $('#entrada').close(); mostra(true); toast('Festas salvas na sua agenda');
 };
 function sair() {
-  perfil = { nome: '', pac: [], av: [] }; favs.clear(); assunto = ''; $('#snome').value = $('#smsg').value = ''; pintaAss();
-  try { ['maravilha-perfil', 'maravilha-favs', 'maravilha-sac', 'maravilha-pacote'].forEach(k => localStorage.removeItem(k)); } catch {}
+  perfil = { nome: '', pac: [], av: [] }; favs.clear(); inter = {}; assunto = ''; $('#snome').value = $('#smsg').value = ''; pintaAss();
+  try { ['maravilha-perfil', 'maravilha-favs', 'maravilha-sac', 'maravilha-pacote', 'maravilha-inter'].forEach(k => localStorage.removeItem(k)); } catch {}
   vai('hoje'); abreEntrada();
+}
+/* Atualiza vagas, links de formulário, ingressos e situação das aulas, quando há internet. */
+let ultSync = 0;
+async function sincroniza(forca) {
+  if (!forca && agora() - ultSync < 2 * 60e3) return; ultSync = agora();
+  try { const r = await fetch('api/guide?acao=config'); if (r.status === 503) apiOn = false; else if (r.ok) { const j = await r.json(); if (j.config) { cfg = j.config; apiOn = true; gravar('maravilha-aulas', cfg); } } } catch {}
+  if (perfil.token) {
+    const j = await API('meus', { token: perfil.token });
+    if (j.interesses) { inter = j.interesses; gravar('maravilha-inter', inter); if (j.perfil) aplicaZig(j.perfil, perfil.email, perfil.token); }
+    else if (j.erro === 'sessao') { delete perfil.token; gravar('maravilha-perfil', perfil); }
+  }
+  if (vista === 'programacao' || vista === 'ingresso' || vista === 'hoje') TELA[vista]();
+}
+
+/* Aulas: formulário (Run Club e LIS) ou "Quero participar" com fila calculada pela planilha de vagas */
+const tipoAtv = i => cfg ? cfg[i.id]?.tipo || '' : i.atos || i.hi === 'Dia' || !['move', 'beach', 'ocean', 'connect'].includes(i.cat) ? '' : /run club|lis experience/i.test(i.t) ? 'formulario' : 'interesse';
+const SIT = { agendada: ['Agendada', 'Sua vaga está garantida.'], espera: ['Lista de espera', 'Você entra se alguém desistir.'], aguardando: ['Aguardando vaga', 'Avisamos se abrir vaga.'] };
+const chip = i => { const s = inter[i.id]; return s && SIT[s.situacao] ? `<span class="ja">${SIT[s.situacao][0]}${s.fila && s.situacao !== 'agendada' ? `, ${s.fila}º da fila` : ''}</span>, ` : ''; };
+function acaoAtv(i) {
+  const t = tipoAtv(i); if (!t || agora() > i.fim) return '';
+  if (t === 'formulario') { const f = cfg?.[i.id]?.form; return f ? `<a class="btn b2 atv" href="${esc(f)}" target="_blank" rel="noopener">Fazer inscrição</a>` : '<span>Inscrição por formulário. O link aparece aqui em breve.</span>'; }
+  if (apiOn === false) return '';
+  const s = inter[i.id];
+  return s ? `<span class="st"><b>${SIT[s.situacao]?.[0] || ''}</b>${s.fila && s.situacao !== 'agendada' ? `, ${s.fila}º da fila` : ''}. ${SIT[s.situacao]?.[1] || ''}</span><button class="lk" data-aula="${i.id}" data-quer="0">Desistir da vaga</button>`
+    : `<button class="btn b2 atv" data-aula="${i.id}" data-quer="1">Quero participar</button>`;
+}
+async function queroAula(id, quer, b) {
+  if (!perfil.token) { abreEntrada('Para pedir vaga nas aulas, entre com o e-mail da sua conta na Zig.'); return; }
+  if (!quer && !b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Toque de novo para liberar a vaga'; return; }
+  espera(b, quer ? 'Enviando…' : 'Liberando…');
+  const j = await API('interesse', { token: perfil.token, atividade: id, quer });
+  if (j.interesses) {
+    inter = j.interesses; gravar('maravilha-inter', inter); const s = inter[id];
+    toast(!quer ? 'Vaga liberada' : s ? SIT[s.situacao][0] + (s.situacao === 'agendada' ? '. Até lá!' : s.fila ? `: ${s.fila}º da fila` : '') : 'Pedido enviado');
+    if (quer) favs.add(id), gravar('maravilha-favs', [...favs]);
+  } else if (j.erro === 'sessao') { delete perfil.token; gravar('maravilha-perfil', perfil); abreEntrada('Sua sessão venceu. Entre de novo com o e-mail da Zig.'); }
+  else toast(j.erro === 'rede' ? 'Sem internet. Tente de novo com sinal.' : 'Não deu certo agora. Tente de novo em instantes.');
+  TELA[vista]?.();
 }
 
 /* Ingresso */
+const nomeIng = x => (x.pacote || (x.festa != null ? festas[x.festa].t + ', ' + dm(festas[x.festa].dia.data) : x.outro || 'Ingresso')) + (x.cortesia ? ' (cortesia)' : '');
 function telaIngresso() {
   const m = minhasFestas();
-  $('#dono').innerHTML = perfil.nome ? `<h2>${esc(perfil.nome)}</h2><p>${esc(compras())}</p>` : '';
-  $('#minhas').innerHTML = perfil.nome ? `<h2>Suas festas</h2>${m.map(k => `<div class="lug"><span>${esc(festas[k].t)}</span><small>${dm(festas[k].dia.data)}, ${festas[k].hi}</small></div>`).join('')}<div class="acoes"><button class="lk" id="bedita">Editar nome e ingressos</button><button class="lk" id="bsai">Sair e apagar meus dados</button></div>`
-    : '<h2>Deixe o app com as suas festas</h2><p class="sec">Informe o seu nome e o que comprou. Leva menos de um minuto e não precisa de senha.</p><button class="btn b2" id="bedita">Entrar</button>';
+  const lista = perfil.ing ? perfil.ing.filter(x => !x.para).map(nomeIng).concat(perfil.ing.filter(x => x.para).map(x => `Para ${x.para}: ${nomeIng(x)}`)) : [compras()];
+  $('#dono').innerHTML = perfil.nome ? `<h2>${esc(perfil.nome)}</h2>${lista.map(t => `<p>${esc(t)}</p>`).join('')}${perfil.zig ? '<p class="fonte">Dados da sua conta na Zig</p>' : ''}` : '';
+  $('#minhas').innerHTML = perfil.nome ? `<h2>Suas festas</h2>${m.map(k => `<div class="lug"><span>${esc(festas[k].t)}</span><small>${dm(festas[k].dia.data)}, ${festas[k].hi}</small></div>`).join('')}<div class="acoes">${perfil.zig ? (perfil.token ? '' : '<button class="lk" id="bedita">Entrar de novo</button>') : '<button class="lk" id="bedita">Editar nome e ingressos</button><button class="lk" id="bzigin">Entrar com o e-mail da Zig</button>'}<button class="lk" id="bsai">Sair e apagar meus dados</button></div>`
+    : '<h2>Deixe o Guide com as suas festas</h2><p class="sec">Entre com o e-mail da sua conta na Zig. O Guide traz o seu nome e os seus ingressos, sem senha.</p><button class="btn b2" id="bedita">Entrar</button>';
 }
 
 /* Avisos */
@@ -239,7 +326,7 @@ function montaSac() {
   if (!assunto) { $('#serro').textContent = 'Escolha um assunto para a gente encaminhar certo.'; return; }
   if (m.length < 5) { $('#serro').textContent = 'Escreva a sua mensagem.'; $('#smsg').focus(); return; }
   const n = $('#snome').value.trim();
-  return `Olá! Vim pelo app do Maravilha.\nAssunto: ${assunto}${n ? '\nNome: ' + n : ''}${perfil.nome ? '\nIngresso: ' + compras() : ''}\n\n${m}`;
+  return `Olá! Vim pelo Guide Maravilha.\nAssunto: ${assunto}${n ? '\nNome: ' + n : ''}${perfil.nome ? '\nIngresso: ' + compras() : ''}\n\n${m}`;
 }
 const abre = u => { const a = document.createElement('a'); a.href = u; if (/^http/.test(u)) { a.target = '_blank'; a.rel = 'noopener'; } document.body.append(a); a.click(); a.remove(); };
 $('#fsac').onsubmit = e => { e.preventDefault(); const t = montaSac(); if (t) abre('https://wa.me/5561996602627?text=' + encodeURIComponent(t)); };
@@ -274,7 +361,9 @@ document.addEventListener('click', e => {
   if (s.filt) { filtro = s.filt; $$('[data-filt]').forEach(x => x.setAttribute('aria-pressed', x === b)); lista(); }
   if (s.ep) { ras.pac = ras.pac.includes(s.ep) ? ras.pac.filter(x => x !== s.ep) : [...ras.pac, s.ep]; pintaE(); }
   if (s.ef) { const k = +s.ef; ras.av = ras.av.includes(k) ? ras.av.filter(x => x !== k) : [...ras.av, k]; pintaE(); }
-  if (b.id === 'bedita') abreEntrada();
+  if (b.id === 'bedita') abreEntrada(perfil.zig ? 'Entre de novo com o e-mail da sua conta na Zig.' : '');
+  if (b.id === 'bzigin') abreEntrada('Use o e-mail da sua conta na Zig.');
+  if (s.aula) queroAula(s.aula, s.quer === '1', b);
   if (b.id === 'bsai') { if (b.dataset.ok) sair(); else { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar nome, ingressos e agenda'; } }
   if (s.ass) { assunto = s.ass; guardaSac(); pintaAss(); $('#serro').textContent = ''; }
   if (s.sac) { assunto = s.sac; guardaSac(); pintaAss(); vai('atendimento'); }
@@ -287,8 +376,8 @@ function mudaDia(d) { dia = d; busca = $('#busca').value = ''; telaProg(); const
 }
 $('#busca').addEventListener('input', e => { busca = e.target.value; $$('[data-dia]').forEach(b => b.setAttribute('aria-pressed', !busca && b.dataset.dia === dia)); lista(); });
 $('#busca').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-addEventListener('hashchange', troca); mostra(); if (!perfil.nome && !perfil.pulou) abreEntrada(); badge(); buscaAvisos(); buscaClima();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (vista === 'hoje' || vista === 'programacao') TELA[vista](); buscaAvisos(); buscaClima(); } });
+addEventListener('hashchange', troca); mostra(); if (!perfil.nome && !perfil.pulou) abreEntrada(); badge(); buscaAvisos(); buscaClima(); sincroniza(true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (vista === 'hoje' || vista === 'programacao') TELA[vista](); buscaAvisos(); buscaClima(); sincroniza(); } });
 addEventListener('online', () => { buscaAvisos(); buscaClima(); });
 setInterval(() => { if (document.hidden) return; if (vista === 'hoje') telaHoje(); }, 6e4); setInterval(() => { if (!document.hidden) { buscaAvisos(); buscaClima(); } }, 3e5);
 
