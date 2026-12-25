@@ -28,7 +28,9 @@ module.exports = async (req, res) => {
   const tentaReserva = j => RES && (j.erro === 'fora' || j.erro === 'chave' || (acao === 'codigo' && j.erro === 'cota') || (acao === 'entrar' && j.erro === 'expirou') || (['meus', 'interesse', 'inscricao'].includes(acao) && j.erro === 'sessao'));
   try {
     let j = await chama(URL, CHAVE);
-    if (tentaReserva(j)) { const r = await chama(RES, CRES); if (!r.erro || j.erro === 'fora' || j.erro === 'chave' || r.erro !== 'fora') j = r; }
+    let via = 'principal';
+    if (tentaReserva(j)) { const r = await chama(RES, CRES); if (!r.erro || j.erro === 'fora' || j.erro === 'chave' || r.erro !== 'fora') { j = r; via = 'reserva'; } }
+    res.setHeader('X-Guide-Via', via); if (acao === 'config') j.via = via; // só diz qual implantação respondeu, para conferência
     if (j.erro === 'fora') throw 0;
     if (j.erro === 'chave') { res.statusCode = 503; return res.end('{"erro":"desligado"}'); }
     if (acao === 'config' && j.config) res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=600');
