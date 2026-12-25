@@ -28,7 +28,7 @@ module.exports = async (req, res) => {
   const chama = async (u, k) => {
     let st = 0, tx = '';
     try { const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...envio, chave: k }), redirect: 'follow', signal: AbortSignal.timeout(25000) }); st = r.status; tx = await r.text(); const j = JSON.parse(tx); diag.push(j.erro || 'ok'); return j; }
-    catch (e) { diag.push('fora ' + st + ' ' + (tx.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140) || String(e && (e.cause && e.cause.code || e.message)).slice(0, 80)) + ' | endereço ' + (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) ? 'no formato certo' : 'fora do formato (' + u.length + ' caracteres, começa com "' + u.slice(0, 8) + '", termina com "' + u.slice(-6) + '")')); return { erro: 'fora' }; }
+    catch (e) { diag.push('fora ' + st + ' ' + (tx.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140) || String(e && (e.cause && e.cause.code || e.message)).slice(0, 80)) + ' | endereço ' + (/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u) ? 'no formato certo' : (/^https:/.test(u) ? 'fora do formato' : 'não é um endereço: confira se a chave não foi colada no lugar do endereço'))); return { erro: 'fora' }; }
   };
   const tentaReserva = j => RES && (j.erro === 'fora' || j.erro === 'chave' || (acao === 'codigo' && j.erro === 'cota') || (acao === 'entrar' && j.erro === 'expirou') || (['meus', 'interesse', 'inscricao'].includes(acao) && j.erro === 'sessao'));
   try {
