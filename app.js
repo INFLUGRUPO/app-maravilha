@@ -56,7 +56,16 @@ const abertos = new Set(); // linhas abertas continuam abertas quando a tela se 
 document.addEventListener('toggle', e => { const k = e.target.dataset?.ab; if (k) e.target.open ? abertos.add(k) : abertos.delete(k); }, true);
 const ab = k => `data-ab="${k}"${abertos.has(k) ? ' open' : ''}`;
 const seta = '<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg>';
-const fav = i => `<button class="fav" data-fav="${i.id}" aria-pressed="${favs.has(i.id)}" aria-label="Salvar ${esc(i.t)} na agenda">${ic('cor')}</button>`;
+const CAP = { agendada: 'Agendada', espera: 'Na espera', aguardando: 'Aguardando' };
+const fav = i => {
+  const t = tipoAtv(i), aberto = t && agora() < i.fim && apiOn !== false, s = inter[i.id], sit = s && SIT[s.situacao];
+  if (aberto && t === 'interesse') return `<button class="fav vaga${sit ? ' ' + s.situacao : ''}" data-aula="${i.id}" data-quer="${sit ? 0 : 1}" aria-pressed="${!!sit}" aria-label="${sit ? sitTxt(s) + ' em ' + esc(i.t) + '. Tocar duas vezes libera a vaga' : 'Pedir vaga em ' + esc(i.t)}">${ic('cor')}<small>${sit ? CAP[s.situacao] : 'Pedir vaga'}</small></button>`;
+  if (aberto && t === 'formulario') { const f = cfg?.[i.id]?.form;
+    if (sit) return `<span class="fav vaga feito" aria-label="Inscrição enviada">${ic('cor')}<small>Inscrito</small></span>`;
+    if (f) return `<a class="fav insc" href="${esc(f)}" target="_blank" rel="noopener">Inscrever</a>`;
+    if (formDe(i.id)) return `<button class="fav insc" data-insc="${i.id}" aria-label="Fazer inscrição em ${esc(i.t)}">Inscrever</button>`; }
+  return `<button class="fav" data-fav="${i.id}" aria-pressed="${favs.has(i.id)}" aria-label="Salvar ${esc(i.t)} na agenda">${ic('cor')}</button>`;
+};
 const item = (i, av = '', quando = '') => {
   const n = agora(), ja = n >= i.ini && n < i.fim && i.hi !== 'Dia', dur = /^até/.test(i.ate) ? i.hi + ' ' + i.ate : i.hi === 'Dia' ? 'Dia todo' : i.hi + ' ' + i.ate;
   return `<div class="it"><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3><p>${chip(i)}${ja ? '<span class="ja">Agora</span>, ' : quando ? quando + ', ' : ''}${gemeos.has(i.id) ? esc(i.ate) + ', ' : ''}${esc(i.local)}${pill(i)}</p>${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${i.info ? `<span>${esc(i.info[0].toUpperCase() + i.info.slice(1)).replace(/ · /g, '<br>')}</span>` : ''}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}${acaoAtv(i)}</div></details>${fav(i)}</div>`;
@@ -128,6 +137,38 @@ $('#mala').onchange = e => { const k = +e.target.dataset.mala; e.target.checked 
 $('#trilho').innerHTML = festas.map((f, k) => `<button class="cartaz c${k}" data-festa="${k}"><span>${f.dia.semana}, ${dm(f.dia.data)}</span><span class="k">${esc(f.t)}</span></button>`).join('');
 $('#trilho').addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); $('#trilho').scrollBy({ left: k * 162, behavior: 'smooth' }); } });
 
+/* Como funciona e boas práticas */
+const REGRAS = {
+  vaga: ['Como pedir vaga nas aulas', 'Pedir vaga pelo Guide não garante a vaga', [
+    'Nas aulas com <span class="pv">Vagas limitadas</span>, toque no coração. O pedido entra numa fila, por ordem de chegada, e a sua situação aparece embaixo do coração.',
+    '<b>Agendada</b>: você está entre as primeiras vagas.',
+    '<b>Na espera</b>: você entra se alguém desistir.',
+    '<b>Aguardando</b>: a lista de espera vem antes de você. Vale ir mesmo assim, porque no dia quem falta libera lugar, mas a lista de espera pode ocupar essas vagas.',
+    '<b>O agendamento no Guide não garante a vaga.</b> A presença é confirmada no local pela equipe, e quem chega depois do horário pode perder o lugar para a fila.',
+    'Não vai mais? Toque duas vezes no coração para liberar a vaga para a próxima pessoa.',
+    'A Maravilha Run Club e a LIS Experience têm inscrição própria: toque em <b>Inscrever</b> e preencha o formulário no Guide.',
+    'Nas outras atividades e nas festas, o coração só salva na sua agenda.']],
+  esporte: ['Boas práticas no esporte', 'Chegue 10 minutos antes e use protetor', [
+    'Chegue 10 minutos antes. Depois do horário, a vaga pode ir para quem está na fila.',
+    'Protetor solar em todas as atividades, mesmo cedo ou com tempo nublado. Boné ou viseira e óculos escuros ajudam.',
+    'Leve garrafa de água e toalha. Sol forte e treino pedem hidratação.',
+    'Use roupa leve de treino. Na areia, o treino costuma ser descalço; na corrida, vá de tênis.',
+    'Nas aulas no mar, como surf e kite, é preciso saber nadar e seguir o instrutor. Elas dependem de vento, onda e maré.',
+    'Avise o instrutor se tiver lesão, dor ou alguma condição de saúde.',
+    'Nas atividades ao nascer do sol, como a Run Club e a LIS, combine o transporte na véspera.',
+    'Pode levar o seu equipamento. O evento não se responsabiliza por danos ou perdas.']],
+  festa: ['Boas práticas nas festas', 'Pé na areia, ecocopo e QR code aberto', [
+    'As festas são pé na areia. Vá de chinelo, sandália baixa ou tênis. Salto não combina com areia.',
+    'Tem praça de alimentação na arena.',
+    'Leve o seu ecocopo.',
+    'Leve documento com foto e deixe o QR code aberto no app da Zig antes de sair. O sinal na Taíba pode oscilar.',
+    'Open bar na Alma Brasileira, na Brisa e no Réveillon Maravilha. No Luau Uaradei e no Samba & Mar, o bar tem consumo à parte.',
+    'Beba água entre um drinque e outro. Se beber, não dirija: as vans do Maravilha rodam de 1 hora antes até 1 hora depois de cada festa.',
+    'No Samba & Mar, que começa à tarde, vale protetor. À noite, repelente ajuda.']]
+};
+const regra = k => { const [t, sub, l] = REGRAS[k]; return `<details class="ln regra" ${ab('r-' + k)}><summary><span>${t}<small>${sub}</small></span>${seta}</summary><div class="dentro"><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>${k === 'festa' ? '<a class="lk" href="#vans">Ver as vans</a>' : ''}</div></details>`; };
+const legenda = () => `<div class="legenda"><p>${ic('cor')}<span>Toque no coração das aulas com vagas limitadas para pedir a sua vaga. Nas outras atividades, ele salva na sua agenda.</span></p>${regra('vaga')}${regra('esporte')}${regra('festa')}</div>`;
+
 /* Programação */
 const FILT = [['tudo', 'Tudo'], ['move', 'Yoga e treino'], ['beach', 'Areia'], ['ocean', 'Mar'], ['connect', 'Experiências'], ['festa', 'Festas']];
 const passa = i => filtro === 'tudo' || i.cat === filtro || (filtro === 'festa' && i.cat === 'virada');
@@ -146,11 +187,11 @@ function telaProg() {
   $('#dias').hidden = vis !== 'dias';
   if (vis === 'dias') {
     $('#dias').innerHTML = dias.map(d => `<button data-dia="${d.data}" aria-label="${d.semana}, ${dm(d.data)}" aria-pressed="${d.data === dia && !busca}">${d.semana.slice(0, 3)}<span>${d.data.slice(8)}</span></button>`).join('');
-    $('#filt').innerHTML = FILT.map(([k, n]) => `<button data-filt="${k}" aria-pressed="${k === filtro}">${n}</button>`).join(''); lista();
+    $('#filt').innerHTML = FILT.map(([k, n]) => `<button data-filt="${k}" aria-pressed="${k === filtro}">${n}</button>`).join(''); $('#legenda').innerHTML = legenda(); lista();
   } else if (vis === 'festas') {
     const n = agora(), meu = minhasFestas();
     if (!telaProg.abriu) { telaProg.abriu = 1; const p = festas.find(f => n < f.fim); if (PC.matches) festas.forEach(f => abertos.add('f-' + f.id)); else if (p) abertos.add('f-' + p.id); }
-    $('#v-festas').innerHTML = festas.map((f, k) => `<div class="festa" id="f${k}"><details ${ab('f-' + f.id)}><summary><span class="tag"><span>${dm(f.dia.data)}</span><span>${f.dia.semana}</span></span><span class="k">${esc(f.t)}</span><span class="sec">${f.hi} ${esc(f.ate)}${meu.includes(k) ? ', você tem ingresso' : ''}</span></summary><div class="dentro"><p>${DESC[k]} ${esc(f.bar)}.</p><ul class="atos">${f.atos.map(a => `<li class="${n >= a.ini && n < a.fim ? 'on' : ''}"><span>${a.h}</span>${esc(a.n)}</li>`).join('')}</ul><a class="lk" href="${rota('arena')}" target="_blank" rel="noopener">Abrir rota para a arena</a></div></details>${fav(f)}</div>`).join('')
+    $('#v-festas').innerHTML = `<div class="legenda">${regra('festa')}</div>` + festas.map((f, k) => `<div class="festa" id="f${k}"><details ${ab('f-' + f.id)}><summary><span class="tag"><span>${dm(f.dia.data)}</span><span>${f.dia.semana}</span></span><span class="k">${esc(f.t)}</span><span class="sec">${f.hi} ${esc(f.ate)}${meu.includes(k) ? ', você tem ingresso' : ''}</span></summary><div class="dentro"><p>${DESC[k]} ${esc(f.bar)}.</p><ul class="atos">${f.atos.map(a => `<li class="${n >= a.ini && n < a.fim ? 'on' : ''}"><span>${a.h}</span>${esc(a.n)}</li>`).join('')}</ul><a class="lk" href="${rota('arena')}" target="_blank" rel="noopener">Abrir rota para a arena</a></div></details>${fav(f)}</div>`).join('')
       + '<div class="bl"><h2>Secret Sunset</h2><p class="sec">Um pôr do sol em um cenário secreto da Taíba, incluído em todos os pacotes. Data, horário e local saem em Avisos, mais perto da hora.</p></div>';
   } else {
     const l = [...favs].map(x => porId[x]).filter(Boolean).sort((a, b) => a.ini - b.ini);
@@ -273,7 +314,8 @@ const formDe = id => /run-club|running/.test(id) ? 'running' : /lis-experience/.
 const SIT = { agendada: ['Agendada', 'Sua vaga está garantida.'], espera: ['Lista de espera', 'Você entra se alguém desistir.'], aguardando: ['Aguardando vaga', 'Avisamos se abrir vaga.'] };
 const sitTxt = s => SIT[s.situacao] ? SIT[s.situacao][0] + (s.fila && s.situacao !== 'agendada' ? `, ${s.fila}º da fila` : '') : '';
 const chip = i => { const s = inter[i.id]; if (s && SIT[s.situacao]) return `<span class="ja">${sitTxt(s)}</span>, `; const t = tipoAtv(i); return ''; };
-const pill = i => inter[i.id] ? '' : (t => t && agora() < i.fim && apiOn !== false ? ` <span class="pv">${t === 'formulario' ? 'Inscrição' : 'Vagas limitadas'}</span>` : '')(tipoAtv(i));
+const pill = i => true ? '' : // o botão ao lado do nome já diz que tem vaga ou inscrição
+  inter[i.id] ? '' : (t => t && agora() < i.fim && apiOn !== false ? ` <span class="pv">${t === 'formulario' ? 'Inscrição' : 'Vagas limitadas'}</span>` : '')(tipoAtv(i));
 function acaoAtv(i) {
   const t = tipoAtv(i); if (!t || agora() > i.fim) return '';
   const s = inter[i.id];
@@ -286,13 +328,14 @@ function acaoAtv(i) {
 }
 async function queroAula(id, quer, b) {
   if (!perfil.token) { pend = { tipo: 'aula', id }; abreEntrada(`Entre com o e-mail da sua conta na Zig e o pedido de vaga em ${porId[id]?.t || 'aula'} segue sozinho.`); return; }
-  if (!quer && !b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Toque de novo para liberar a vaga'; return; }
-  espera(b, quer ? 'Enviando…' : 'Liberando…');
+  const cor = b.classList.contains('fav');
+  if (!quer && !b.dataset.ok) { b.dataset.ok = 1; if (cor) { toast('Toque de novo no coração para liberar a vaga'); setTimeout(() => delete b.dataset.ok, 4000); } else b.textContent = 'Toque de novo para liberar a vaga'; return; }
+  if (cor) { b.disabled = true; b.classList.add('carrega'); } else espera(b, quer ? 'Enviando…' : 'Liberando…');
   const j = await API('interesse', { token: perfil.token, atividade: id, quer });
   if (j.interesses) {
     inter = j.interesses; gravar('maravilha-inter', inter); const s = inter[id];
     toast(!quer ? 'Vaga liberada' : s ? sitTxt(s) + (s.situacao === 'agendada' ? '. Até lá!' : '') : 'Pedido enviado');
-    if (quer) favs.add(id), gravar('maravilha-favs', [...favs]);
+    quer ? favs.add(id) : favs.delete(id); gravar('maravilha-favs', [...favs]);
   } else if (j.erro === 'sessao') { delete perfil.token; gravar('maravilha-perfil', perfil); abreEntrada('Sua sessão venceu. Entre de novo com o e-mail da Zig.'); }
   else toast(j.erro === 'rede' ? 'Sem internet. Tente de novo com sinal.' : 'Não deu certo agora. Tente de novo em instantes.');
   TELA[vista]?.();
