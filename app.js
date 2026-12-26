@@ -14,6 +14,7 @@ const ic = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const dias = window.MARAVILHA.dias, todos = dias.flatMap(d => d.itens.map(i => Object.assign(i, { dia: d })));
 const porId = Object.fromEntries(todos.map(i => [i.id, i])), festas = todos.filter(i => i.atos);
 const FIM = Math.max(...todos.map(i => i.fim)), PRIMEIRA = festas[0].ini;
+const VANS = ['das 19h à 1h', 'das 19h à 1h', 'das 21h às 3h', 'das 16h à 1h', 'das 20h às 5h30'];
 const DESC = ['Um luau à beira-mar, música brasileira e o Assado da Taíba para abrir os cinco dias de festa.', 'Diferentes sons do Brasil na mesma pista.', 'A música eletrônica assume a noite e leva o Maravilha do vento à pista.', 'O último pôr do sol antes da virada tem samba.', 'Todo mundo se encontra para atravessar a virada junto.'];
 const LUGARES = {
   arena: ['Arena das festas', 'As cinco festas, no Morro do Chapéu', -3.5184065, -38.8801846],
@@ -28,7 +29,7 @@ const ASSUNTOS = ['Ingresso', 'Pulseira', 'Transporte', 'Esporte e wellness', 'A
 const MALA = [['Documento com foto', 'Confira antes de sair, todos os dias.'], ['Ingresso aberto na Zig', 'Deixe a sua conta conectada no celular.'], ['Ida e volta combinadas', 'O movimento para o litoral aumenta no fim do ano.'], ['Protetor, óculos e chapéu', 'A semana é de sol forte.'], ['Garrafa de água', 'Sol, esporte e cinco festas pedem hidratação.'], ['Roupas leves e chinelo', 'A Taíba continua sendo praia quando a pista começa.'], ['Equipamento de esporte', 'Se for usar o seu. O evento não se responsabiliza por danos ou perdas.']];
 const FAQ = [
   ['Como chego à Taíba?', 'A Taíba fica a cerca de 75 km do aeroporto de Fortaleza, entre 1h15 e 1h30 de carro. Dá para ir de carro próprio, alugado ou transfer contratado. O trajeto até a Taíba não está incluído nos ingressos.'],
-  ['Preciso de carro durante a semana?', 'Ajuda bastante. Aplicativos de transporte podem não ter carros na vila. O Maravilha tem vans pagas com rotas fixas, e o concierge indica táxi, buggy e quadriciclo.'],
+  ['Preciso de carro durante a semana?', 'Ajuda bastante. Aplicativos de transporte podem não ter carros na vila. O Maravilha tem vans pagas com rotas fixas, que passam de hora em hora das 8h às 18h e nas noites de festa, e o concierge indica táxi, buggy e quadriciclo.'],
   ['Quais festas têm open bar?', 'Alma Brasileira (28/12), Brisa (29/12) e Réveillon Maravilha (31/12) têm open bar premium. No Luau Uaradei (27/12) e no Samba & Mar (30/12) o bar tem consumo à parte.'],
   ['Menor de 18 anos pode entrar?', 'O evento é para maiores de 18. Menores entram só com pai, mãe ou responsável legal. Avós e irmãos maiores de 18 também podem acompanhar, com autorização dos pais. Menores de 12 não pagam, mas precisam de cortesia nominal emitida antes pela organização, sujeita à disponibilidade. A partir de 12 anos completos, o ingresso é pago. Valem as regras do Juízo da Infância e da Juventude de São Gonçalo do Amarante.'],
   ['As atividades de esporte e wellness estão incluídas?', 'As atividades da programação estão incluídas nos pacotes. As aulas de kitesurf são pagas à parte, exceto no pacote GoKite by Duotone. Algumas pedem inscrição prévia, indicada em cada atividade.'],
@@ -166,7 +167,7 @@ const REGRAS = {
     'Leve o seu ecocopo.',
     'Leve documento com foto e deixe o QR code aberto no app da Zig antes de sair. O sinal na Taíba pode oscilar.',
     'Open bar na Alma Brasileira, na Brisa e no Réveillon Maravilha. No Luau Uaradei e no Samba & Mar, o bar tem consumo à parte.',
-    'Beba água entre um drinque e outro. Se beber, não dirija: as vans do Maravilha rodam de 1 hora antes até 1 hora depois de cada festa.',
+    'Beba água entre um drinque e outro. Se beber, não dirija: as vans do Maravilha passam de hora em hora nos pontos, em horário próprio de cada noite.',
     'No Samba & Mar, que começa à tarde, vale protetor. À noite, repelente ajuda.']]
 };
 const regra = k => { const [t, sub, l] = REGRAS[k]; return `<details class="ln regra" ${ab('r-' + k)}><summary><span>${t}<small>${sub}</small></span>${seta}</summary><div class="dentro"><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>${k === 'festa' ? '<a class="lk" href="#vans">Ver as vans</a>' : ''}</div></details>`; };
@@ -237,7 +238,7 @@ function telaProg() {
   } else if (vis === 'festas') {
     const n = agora(), meu = minhasFestas();
     if (!telaProg.abriu) { telaProg.abriu = 1; const p = festas.find(f => n < f.fim); if (PC.matches) festas.forEach(f => abertos.add('f-' + f.id)); else if (p) abertos.add('f-' + p.id); }
-    $('#v-festas').innerHTML = `<div class="legenda">${regra('festa')}</div>` + festas.map((f, k) => `<div class="festa" id="f${k}"><details ${ab('f-' + f.id)}><summary><span class="tag"><span>${dm(f.dia.data)}</span><span>${f.dia.semana}</span></span><span class="k">${esc(f.t)}</span><span class="sec">${f.hi} ${esc(f.ate)}${meu.includes(k) ? ', você tem ingresso' : ''}</span></summary><div class="dentro"><p>${DESC[k]} ${esc(f.bar)}.</p><ul class="atos">${f.atos.map(a => `<li class="${n >= a.ini && n < a.fim ? 'on' : ''}"><span>${a.h}</span>${esc(a.n)}</li>`).join('')}</ul><a class="lk" href="${rota('arena')}" target="_blank" rel="noopener">Abrir rota para a arena</a></div></details>${fav(f)}</div>`).join('')
+    $('#v-festas').innerHTML = `<div class="legenda">${regra('festa')}</div>` + festas.map((f, k) => `<div class="festa" id="f${k}"><details ${ab('f-' + f.id)}><summary><span class="tag"><span>${dm(f.dia.data)}</span><span>${f.dia.semana}</span></span><span class="k">${esc(f.t)}</span><span class="sec">${f.hi} ${esc(f.ate)}${meu.includes(k) ? ', você tem ingresso' : ''}</span></summary><div class="dentro"><p>${DESC[k]} ${esc(f.bar)}.</p><ul class="atos">${f.atos.map(a => `<li class="${n >= a.ini && n < a.fim ? 'on' : ''}"><span>${a.h}</span>${esc(a.n)}</li>`).join('')}</ul><p class="sec">Vans do Maravilha: ${VANS[k]}, de hora em hora nos pontos.</p><a class="lk" href="${rota('arena')}" target="_blank" rel="noopener">Abrir rota para a arena</a></div></details>${fav(f)}</div>`).join('')
       + '<div class="bl"><h2>Secret Sunset</h2><p class="sec">Um pôr do sol em um cenário secreto da Taíba, incluído em todos os pacotes. Data, horário e local saem em Avisos, mais perto da hora.</p></div>';
   } else {
     const l = [...favs].map(x => porId[x]).filter(Boolean).sort((a, b) => a.ini - b.ini);
