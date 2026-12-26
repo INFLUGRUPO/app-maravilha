@@ -175,7 +175,7 @@ const comece = () => `<div class="cb-topo"><p>A semana tem aulas de esporte e we
   <div class="cb-ex"><div><span class="fav ab livre">${ic('cor')}<span>Pedir vaga</span></span><p>Aulas com vagas limitadas. Toque para entrar na fila.</p></div><div><span class="fav ab livre">Inscrever</span><p>Run Club e LIS. Abre o formulário de inscrição.</p></div><div><span class="fav" aria-hidden="true">${ic('cor')}</span><p>Demais atividades e noites. Salva na sua agenda.</p></div></div></div>
   ${bloco('vaga')}${bloco('esporte')}${bloco('festa')}<div class="cb-fim"><a class="btn" href="#programacao">Ver a programação do dia</a><a class="btn b2" href="#festas">Ver as noites</a></div>`;
 
-/* Mapa de verdade: Leaflet + base CARTO, carregados só quando alguém abre um mapa */
+/* Mapa de verdade: Leaflet + base OpenStreetMap, carregados só quando alguém abre um mapa */
 let carregaL;
 const leaflet = () => carregaL ||= new Promise((ok, nao) => { if (window.L) return ok(L);
   const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'vendor/leaflet.css'; document.head.append(c);
@@ -183,7 +183,7 @@ const leaflet = () => carregaL ||= new Promise((ok, nao) => { if (window.L) retu
 const pino = (n, on) => L.divIcon({ className: '', html: `<span class="pino${on ? ' on' : ''}"><b>${n ?? ''}</b></span>`, iconSize: [30, 30], iconAnchor: [15, 28], popupAnchor: [0, -26] });
 function criaMapa(el, pontos, zoom) {
   const m = L.map(el, { scrollWheelZoom: false, attributionControl: true, zoomControl: true });
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>' }).addTo(m);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(m);
   const b = L.latLngBounds(pontos.length ? pontos : Object.values(LUGARES).map(l => [l[2], l[3]])); m.fitBounds(b, { padding: [34, 34], maxZoom: zoom || 15 });
   return m;
 }
