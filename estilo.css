@@ -228,3 +228,6 @@ html:has(#entrada[open]) body{overflow:hidden}#fentra{display:grid;grid-template
 }
 
 #vans .vh{font-size:18px;margin:26px 0 4px}#vans .lug{max-width:680px}
+
+@media(max-width:899px){.fav.ab{min-width:94px;padding:0 9px;font-size:13px;gap:5px}.it{gap:8px}.hr{font-size:15px}}
+@media(max-width:400px){.seg{gap:13px}.seg button{font-size:14.5px}}

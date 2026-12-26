@@ -68,7 +68,8 @@ const fav = i => {
   return `<button class="fav" data-fav="${i.id}" aria-pressed="${favs.has(i.id)}" aria-label="Salvar ${esc(i.t)} na agenda">${ic('cor')}</button>`;
 };
 const duracao = i => { if (i.hi === 'Dia') return ''; const m = Math.round((i.fim - i.ini) / 6e4); return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''); };
-const quem = i => i.info && !i.atos ? (x => x[0].toUpperCase() + x.slice(1))(i.info.split(' · ')[0]) : '';
+const quem = i => { if (!i.info || i.atos) return ''; const x = i.info.split(' · ')[0], ult = sem(x).split(/\s+/).pop(); // "Equipe BodyTech" em "Beach Tennis · BodyTech" não acrescenta nada
+  return ult.length > 2 && sem(i.t).includes(ult) ? '' : x[0].toUpperCase() + x.slice(1); };
 const item = (i, av = '', quando = '') => {
   const n = agora(), ja = n >= i.ini && n < i.fim && i.hi !== 'Dia', dur = /^até/.test(i.ate) ? i.hi + ' ' + i.ate : i.hi === 'Dia' ? 'Dia todo' : i.hi + ' ' + i.ate;
   const sub = [chip(i).replace(/, $/, ''), ja ? '<span class="ja">Agora</span>' : quando, gemeos.has(i.id) ? esc(i.ate) : '', esc(quem(i))].filter(Boolean).join(' · ');
