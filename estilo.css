@@ -231,3 +231,20 @@ html:has(#entrada[open]) body{overflow:hidden}#fentra{display:grid;grid-template
 
 @media(max-width:899px){.fav.ab{min-width:94px;padding:0 9px;font-size:13px;gap:5px}.it{gap:8px}.hr{font-size:15px}}
 @media(max-width:400px){.seg{gap:13px}.seg button{font-size:14.5px}}
+
+.fav.cap{width:52px;height:auto;min-height:48px;display:grid;justify-items:center;align-content:center;gap:2px;padding:6px 0}
+.fav.cap small{font-size:10.5px;line-height:1.1;color:var(--petr2);white-space:nowrap}.fav.cap[aria-pressed=true] small{color:var(--acao)}
+.lot{display:inline-block;font-size:12.5px;color:var(--acao);margin-top:3px}
+p.lot::before,.cb-ex span.lot::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin:0 6px 1px 0}
+.cb-ex span.lot{margin:0;line-height:1.3}
+.van-intro{font-size:15.5px;line-height:1.55;padding:16px 0 4px;max-width:62ch}
+.van-seg{margin:10px 0 4px}.van-hr{display:flex;align-items:baseline;gap:10px;padding:14px 0 8px}.van-hr b{font-size:24px;font-weight:500}.van-hr span{color:var(--petr2)}
+.van-rota{list-style:none;counter-reset:r;display:flex;flex-wrap:wrap;gap:6px 0;padding:12px 0;font-size:14px;line-height:1.4}
+.van-rota li{counter-increment:r}.van-rota li::before{content:counter(r);display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--onda);color:#fff;font-size:11px;margin-right:6px;vertical-align:1px}
+.van-rota li:not(:last-child)::after{content:"›";margin:0 8px;color:var(--petr2)}
+.van-img{display:block;margin:6px 0 4px;max-width:420px}.van-img img{width:100%;height:auto;border-radius:10px;display:block}
+.pv-lista{list-style:none;display:grid;max-width:680px}.pv-it{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--fio)}
+.pv-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acao);color:#fff;font-size:13px}.pv-n.sem{background:var(--petr2)}
+.pv-it b{display:block;font-weight:500}.pv-it small{display:block;font-size:13.5px;line-height:1.45;color:var(--petr2);margin:2px 0 4px}.pv-it .lk{font-size:14px}
+#vans .btn{max-width:420px}
+@media(min-width:900px){.van .van-img{float:right;width:340px;margin:0 0 24px 40px}.van-hr,.van-rota,.van .lug,.vh,.pv-lista,#vans .dentro{overflow:hidden}#vans>.w>.btn,#vans>.w>button{clear:both}}

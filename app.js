@@ -29,17 +29,17 @@ const ASSUNTOS = ['Ingresso', 'Pulseira', 'Transporte', 'Esporte e wellness', 'A
 const MALA = [['Documento com foto', 'Confira antes de sair, todos os dias.'], ['Ingresso aberto na Zig', 'Deixe a sua conta conectada no celular.'], ['Ida e volta combinadas', 'O movimento para o litoral aumenta no fim do ano.'], ['Protetor, óculos e chapéu', 'A semana é de sol forte.'], ['Garrafa de água', 'Sol, esporte e cinco festas pedem hidratação.'], ['Roupas leves e chinelo', 'A Taíba continua sendo praia quando a pista começa.'], ['Equipamento de esporte', 'Se for usar o seu. O evento não se responsabiliza por danos ou perdas.']];
 const FAQ = [
   ['Como chego à Taíba?', 'A Taíba fica a cerca de 75 km do aeroporto de Fortaleza, entre 1h15 e 1h30 de carro. Dá para ir de carro próprio, alugado ou transfer contratado. O trajeto até a Taíba não está incluído nos ingressos.'],
-  ['Preciso de carro durante a semana?', 'Ajuda bastante. Aplicativos de transporte podem não ter carros na vila. O Maravilha tem vans pagas com rotas fixas, que passam de hora em hora das 8h às 18h e nas noites de festa, e o concierge indica táxi, buggy e quadriciclo.'],
+  ['Preciso de carro durante a semana?', 'Não precisa. De 27 a 31/12, as vans do Maravilha passam de hora em hora pelos pontos da Taíba, de dia das 8h às 18h e à noite nos horários de cada festa. O transfer é comprado na Zig e vale para todos os dias. Aplicativos de transporte podem não ter carros na vila, e o concierge indica táxi, buggy e quadriciclo.'],
   ['Quais festas têm open bar?', 'Alma Brasileira (28/12), Brisa (29/12) e Réveillon Maravilha (31/12) têm open bar premium. No Luau Uaradei (27/12) e no Samba & Mar (30/12) o bar tem consumo à parte.'],
   ['Menor de 18 anos pode entrar?', 'O evento é para maiores de 18. Menores entram só com pai, mãe ou responsável legal. Avós e irmãos maiores de 18 também podem acompanhar, com autorização dos pais. Menores de 12 não pagam, mas precisam de cortesia nominal emitida antes pela organização, sujeita à disponibilidade. A partir de 12 anos completos, o ingresso é pago. Valem as regras do Juízo da Infância e da Juventude de São Gonçalo do Amarante.'],
   ['As atividades de esporte e wellness estão incluídas?', 'As atividades da programação estão incluídas nos pacotes. As aulas de kitesurf são pagas à parte, exceto no pacote GoKite by Duotone. Algumas pedem inscrição prévia, indicada em cada atividade.'],
-  ['Como faço a inscrição prévia?', 'Na Programação, toque na atividade. Nas aulas com vagas limitadas, toque em Quero participar. Na Maravilha Run Club e na LIS Experience, toque em Fazer inscrição e preencha o formulário no próprio Guide.'],
+  ['Como faço a inscrição prévia?', 'Só a Maravilha Run Club e a LIS Experience têm inscrição: na Programação, toque em Inscrever e preencha o formulário no próprio Guide. As outras aulas não têm agendamento: as vagas são por ordem de chegada no local.'],
   ['Posso levar o meu equipamento?', 'Pode. A organização não se responsabiliza por danos, perdas ou extravios.'],
   ['O ingresso é transferível? E se eu precisar cancelar?', 'O ingresso é pessoal e intransferível. O cancelamento é pedido direto à Zig, em até 7 dias úteis após a compra, e não é aceito nas 48 horas antes do início do evento, em 26/12.'],
   ['O que tem na vila?', 'Mercados, farmácias, restaurantes, lojas e serviços essenciais. No fim do ano a vila enche, então resolva compras e reservas cedo.'],
   ['Como entro no Guide?', 'Digite o e-mail da sua conta na Zig, o mesmo da compra ou o que recebeu o ingresso. O Guide traz o seu nome e os seus ingressos. Não pedimos senha.'],
   ['O Guide guarda os meus dados?', 'O seu nome, os seus ingressos e a sua agenda ficam salvos no seu aparelho. Quando você pede vaga numa aula, o seu nome e e-mail vão para a lista da equipe. Se trocar de celular ou limpar o navegador, é só entrar de novo. Para apagar, abra Meu ingresso e toque em Sair e apagar meus dados.'],
-  ['Como funcionam as vagas nas aulas?', 'Nas aulas com vagas limitadas, toque no coração ao lado da atividade. Quem pede primeiro fica agendado; depois vem a lista de espera e, por fim, quem aguarda vaga. O agendamento no Guide não garante a vaga: a presença é confirmada no local, então chegue 10 minutos antes. Se não puder ir, toque duas vezes no coração para liberar o lugar. A Maravilha Run Club e a LIS Experience têm inscrição própria, no botão Inscrever. A LIS é restrita a convidados.'],
+  ['Como funcionam as vagas nas aulas?', 'As aulas não têm agendamento pelo Guide. As vagas são por ordem de chegada no local, e as marcadas com Sujeito a lotação podem encher: chegue antes. O coração salva a aula na sua agenda, como uma lista de desejos, e não reserva vaga. A Maravilha Run Club e a LIS Experience têm inscrição própria, no botão Inscrever. A LIS é restrita a convidados.'],
   ['O Guide funciona sem internet?', 'A programação, a sua agenda e as informações abrem sem sinal depois do primeiro acesso. Avisos novos, mapa completo e ingresso precisam de internet.']
 ];
 
@@ -60,12 +60,12 @@ const seta = '<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg>';
 const CAP = { agendada: 'Agendada', espera: 'Na espera', aguardando: 'Aguardando' };
 const fav = i => {
   const t = tipoAtv(i), aberto = t && agora() < i.fim && apiOn !== false, s = inter[i.id], sit = s && SIT[s.situacao];
-  if (aberto && t === 'interesse') return `<button class="fav ab ${sit ? s.situacao : 'livre'}" data-aula="${i.id}" data-quer="${sit ? 0 : 1}" aria-pressed="${!!sit}" aria-label="${sit ? sitTxt(s) + ' em ' + esc(i.t) + '. Tocar duas vezes libera a vaga' : 'Pedir vaga em ' + esc(i.t)}">${ic('cor')}<span>${sit ? CAP[s.situacao] + (s.fila && s.situacao !== 'agendada' ? ' ' + s.fila + 'º' : '') : 'Pedir vaga'}</span></button>`;
+  if (false) return `<button class="fav ab ${sit ? s.situacao : 'livre'}" data-aula="${i.id}" data-quer="${sit ? 0 : 1}" aria-pressed="${!!sit}" aria-label="${sit ? sitTxt(s) + ' em ' + esc(i.t) + '. Tocar duas vezes libera a vaga' : 'Pedir vaga em ' + esc(i.t)}">${ic('cor')}<span>${sit ? CAP[s.situacao] + (s.fila && s.situacao !== 'agendada' ? ' ' + s.fila + 'º' : '') : 'Pedir vaga'}</span></button>`;
   if (aberto && t === 'formulario') { const f = cfg?.[i.id]?.form;
     if (sit) return `<span class="fav ab agendada" aria-label="Inscrição enviada">${ic('cor')}<span>Inscrito</span></span>`;
     if (f) return `<a class="fav ab livre" href="${esc(f)}" target="_blank" rel="noopener">Inscrever</a>`;
     if (formDe(i.id)) return `<button class="fav ab livre" data-insc="${i.id}" aria-label="Fazer inscrição em ${esc(i.t)}">Inscrever</button>`; }
-  return `<button class="fav" data-fav="${i.id}" aria-pressed="${favs.has(i.id)}" aria-label="Salvar ${esc(i.t)} na agenda">${ic('cor')}</button>`;
+  const on = favs.has(i.id); return `<button class="fav cap" data-fav="${i.id}" aria-pressed="${on}" aria-label="${on ? 'Tirar ' + esc(i.t) + ' da agenda' : 'Salvar ' + esc(i.t) + ' na agenda'}">${ic('cor')}<small>${on ? 'Na agenda' : 'Salvar'}</small></button>`;
 };
 const duracao = i => { if (i.hi === 'Dia') return ''; const m = Math.round((i.fim - i.ini) / 6e4); return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''); };
 const quem = i => { if (!i.info || i.atos) return ''; const x = i.info.split(' · ')[0], ult = sem(x).split(/\s+/).pop(); // "Equipe BodyTech" em "Beach Tennis · BodyTech" não acrescenta nada
@@ -73,7 +73,7 @@ const quem = i => { if (!i.info || i.atos) return ''; const x = i.info.split(' �
 const item = (i, av = '', quando = '') => {
   const n = agora(), ja = n >= i.ini && n < i.fim && i.hi !== 'Dia', dur = /^até/.test(i.ate) ? i.hi + ' ' + i.ate : i.hi === 'Dia' ? 'Dia todo' : i.hi + ' ' + i.ate;
   const sub = [chip(i).replace(/, $/, ''), ja ? '<span class="ja">Agora</span>' : quando, gemeos.has(i.id) ? esc(i.ate) : '', esc(quem(i))].filter(Boolean).join(' · ');
-  return `<div class="it" data-it="${i.id}"${i.lugar ? ` data-lugar="${i.lugar}"` : ''}><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}${duracao(i) ? `<small>${duracao(i)}</small>` : ''}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}<p class="loc">${esc(i.local)}</p>${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${(x => x ? `<span>${esc(x[0].toUpperCase() + x.slice(1)).replace(/ · /g, '<br>')}</span>` : '')(i.atos ? i.info : (i.info || '').split(' · ').slice(1).join(' · '))}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}${acaoAtv(i)}</div></details>${fav(i)}</div>`;
+  return `<div class="it" data-it="${i.id}"${i.lugar ? ` data-lugar="${i.lugar}"` : ''}><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}${duracao(i) ? `<small>${duracao(i)}</small>` : ''}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}<p class="loc">${esc(i.local)}</p>${i.lot && !tipoAtv(i) ? '<p class="lot">Sujeito a lotação, chegue antes</p>' : ''}${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${(x => x ? `<span>${esc(x[0].toUpperCase() + x.slice(1)).replace(/ · /g, '<br>')}</span>` : '')(i.atos ? i.info : (i.info || '').split(' · ').slice(1).join(' · '))}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}${acaoAtv(i)}</div></details>${fav(i)}</div>`;
 };
 const gemeos = new Set(todos.filter(i => todos.some(o => o !== i && o.dia === i.dia && o.hi === i.hi && o.t === i.t)).map(i => i.id));
 const rotulo = d => { const k = Math.round((base(d) - base(iso(agora()))) / DIA); return k === 0 ? 'Hoje' : k === 1 ? 'Amanhã' : dm(d); };
@@ -144,17 +144,14 @@ $('#trilho').addEventListener('keydown', e => { const k = { ArrowRight: 1, Arrow
 
 /* Como funciona e boas práticas */
 const REGRAS = {
-  vaga: ['Como pedir vaga nas aulas', 'Pedir vaga pelo Guide não garante a vaga', [
-    'Nas aulas com vagas limitadas, toque em <b>Pedir vaga</b>, ao lado da atividade. O pedido entra numa fila, por ordem de chegada, e a sua situação aparece no próprio botão.',
-    '<b>Agendada</b>: você está entre as primeiras vagas.',
-    '<b>Na espera</b>: você entra se alguém desistir.',
-    '<b>Aguardando</b>: a lista de espera vem antes de você. Vale ir mesmo assim, porque no dia quem falta libera lugar, mas a lista de espera pode ocupar essas vagas.',
-    '<b>O agendamento no Guide não garante a vaga.</b> A presença é confirmada no local pela equipe, e quem chega depois do horário pode perder o lugar para a fila.',
-    'Não vai mais? Toque duas vezes no botão da aula para liberar a vaga para a próxima pessoa.',
-    'A Maravilha Run Club e a LIS Experience têm inscrição própria: toque em <b>Inscrever</b> e preencha o formulário no Guide.',
-    'Nas outras atividades e nas noites, o coração salva na sua agenda, sem pedir vaga.']],
+  vaga: ['Como montar a sua agenda', 'As aulas não têm agendamento: vale a ordem de chegada', [
+    'Toque no coração para <b>Salvar</b> uma atividade ou noite na sua agenda. É a sua lista de desejos: salve quantas quiser.',
+    'Salvar na agenda não reserva vaga. As aulas não têm agendamento pelo Guide, e a entrada é por ordem de chegada no local.',
+    'As aulas marcadas com <span class="lot">Sujeito a lotação, chegue antes</span> têm espaço limitado e podem encher. Chegue 10 minutos antes.',
+    'Na Minha agenda, você pode pôr tudo no calendário do celular, que avisa 30 minutos antes das atividades e 1 hora antes das festas.',
+    'A Maravilha Run Club e a LIS Experience têm inscrição própria: toque em <b>Inscrever</b> e preencha o formulário no Guide.']],
   esporte: ['Boas práticas no esporte', 'Chegue 10 minutos antes e use protetor', [
-    'Chegue 10 minutos antes. Depois do horário, a vaga pode ir para quem está na fila.',
+    'Chegue 10 minutos antes. As vagas são por ordem de chegada, e as aulas com lotação podem encher.',
     'Protetor solar em todas as atividades, mesmo cedo ou com tempo nublado. Boné ou viseira e óculos escuros ajudam.',
     'Leve garrafa de água e toalha. Sol forte e treino pedem hidratação.',
     'Use roupa leve de treino. Na areia, o treino costuma ser descalço; na corrida, vá de tênis.',
@@ -174,7 +171,7 @@ const REGRAS = {
 const regra = k => { const [t, sub, l] = REGRAS[k]; return `<details class="ln regra" ${ab('r-' + k)}><summary><span>${t}<small>${sub}</small></span>${seta}</summary><div class="dentro"><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>${k === 'festa' ? '<a class="lk" href="#vans">Ver as vans</a>' : ''}</div></details>`; };
 const bloco = k => { const [t, sub, l] = REGRAS[k]; return `<section class="cb"><h2>${t}</h2><p class="cb-sub">${sub}</p><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>${k === 'festa' ? '<a class="lk" href="#vans">Ver as vans</a>' : ''}</section>`; };
 const comece = () => `<div class="cb-topo"><p>A semana tem aulas de esporte e wellness todas as manhãs e uma festa por noite. Aqui está o que você precisa saber antes de montar a sua agenda.</p>
-  <div class="cb-ex"><div><span class="fav ab livre">${ic('cor')}<span>Pedir vaga</span></span><p>Aulas com vagas limitadas. Toque para entrar na fila.</p></div><div><span class="fav ab livre">Inscrever</span><p>Run Club e LIS. Abre o formulário de inscrição.</p></div><div><span class="fav" aria-hidden="true">${ic('cor')}</span><p>Demais atividades e noites. Salva na sua agenda.</p></div></div></div>
+  <div class="cb-ex"><div><span class="fav cap" aria-hidden="true">${ic('cor')}<small>Salvar</small></span><p>Salva a atividade ou a noite na sua agenda. Não reserva vaga.</p></div><div><span class="lot">Sujeito a lotação, chegue antes</span><p>Aula com espaço limitado, por ordem de chegada.</p></div><div><span class="fav ab livre">Inscrever</span><p>Run Club e LIS. Abre o formulário de inscrição.</p></div></div></div>
   ${bloco('vaga')}${bloco('esporte')}${bloco('festa')}<div class="cb-fim"><a class="btn" href="#programacao">Ver a programação do dia</a><a class="btn b2" href="#festas">Ver as noites</a></div>`;
 
 /* Mapa de verdade: Leaflet + base OpenStreetMap, carregados só quando alguém abre um mapa */
@@ -214,6 +211,8 @@ async function mapaGeral() {
   mGeral = criaMapa(el, Object.values(LUGARES).map(l => [l[2], l[3]]), 14);
   Object.entries(LUGARES).forEach(([k, l]) => L.marker([l[2], l[3]], { icon: pino('') }).addTo(mGeral).bindPopup(`<b>${esc(l[0])}</b><br>${esc(l[1])}<br><a href="${rota(k)}" target="_blank" rel="noopener">Abrir rota</a>`));
 }
+
+$$('[data-ate]').forEach(e => { if (agora() >= Date.parse(e.dataset.ate)) e.remove(); });
 
 /* Programação */
 const FILT = [['tudo', 'Tudo'], ['move', 'Yoga e treino'], ['beach', 'Areia'], ['ocean', 'Mar'], ['connect', 'Experiências'], ['festa', 'Festas']];
@@ -357,11 +356,12 @@ async function sincroniza(forca) {
 }
 
 /* Aulas: inscrição por formulário (Running Tour e LIS) ou "Quero participar" com fila calculada pela planilha de vagas */
-const tipoAtv = i => cfg ? cfg[i.id]?.tipo || '' : i.atos || i.hi === 'Dia' || !['move', 'beach', 'ocean', 'connect'].includes(i.cat) ? '' : /run club|lis experience/i.test(i.t) ? 'formulario' : 'interesse';
+const tipoAtv = i => (t => t === 'formulario' ? t : '')(tipoBase(i)); // as aulas não são agendadas pelo Guide: só a Run Club e a LIS têm inscrição
+const tipoBase = i => cfg ? cfg[i.id]?.tipo || '' : i.atos || i.hi === 'Dia' || !['move', 'beach', 'ocean', 'connect'].includes(i.cat) ? '' : /run club|lis experience/i.test(i.t) ? 'formulario' : 'interesse';
 const formDe = id => /run-club|running/.test(id) ? 'running' : /lis-experience/.test(id) ? 'lis' : '';
 const SIT = { agendada: ['Agendada', 'Chegue 10 minutos antes para confirmar a vaga no local.'], espera: ['Lista de espera', 'Você entra se alguém desistir. O agendamento não garante a vaga.'], aguardando: ['Aguardando vaga', 'Vale ir: no dia, quem falta libera lugar, mas a lista de espera vem antes.'] };
 const sitTxt = s => SIT[s.situacao] ? SIT[s.situacao][0] + (s.fila && s.situacao !== 'agendada' ? `, ${s.fila}º da fila` : '') : '';
-const chip = i => { const s = inter[i.id]; if (s && SIT[s.situacao]) return `<span class="ja">${sitTxt(s)}</span>, `; const t = tipoAtv(i); return ''; };
+const chip = i => { const s = inter[i.id]; if (s && SIT[s.situacao] && tipoAtv(i)) return `<span class="ja">${sitTxt(s)}</span>, `; const t = tipoAtv(i); return ''; };
 const pill = i => true ? '' : // o botão ao lado do nome já diz que tem vaga ou inscrição
   inter[i.id] ? '' : (t => t && agora() < i.fim && apiOn !== false ? ` <span class="pv">${t === 'formulario' ? 'Inscrição' : 'Vagas limitadas'}</span>` : '')(tipoAtv(i));
 function acaoAtv(i) {
@@ -371,7 +371,7 @@ function acaoAtv(i) {
   if (t === 'formulario') {
     return cfg?.[i.id]?.form || (formDe(i.id) && apiOn !== false) ? '<span>Inscrição própria. Toque em Inscrever para preencher o formulário.</span>' : '<span>Inscrição pela organização. Fale com a gente em Ajuda.</span>';
   }
-  return apiOn === false ? '' : '<span>Vagas limitadas. Toque em Pedir vaga para entrar na fila. O agendamento no Guide não garante a vaga.</span>';
+  return '';
 }
 async function queroAula(id, quer, b) {
   if (!perfil.token) { pend = { tipo: 'aula', id }; abreEntrada(`Entre com o e-mail da sua conta na Zig e o pedido de vaga em ${porId[id]?.t || 'aula'} segue sozinho.`); return; }
@@ -527,7 +527,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
   if (s.fav) {
     const on = !favs.has(s.fav); on ? favs.add(s.fav) : favs.delete(s.fav); gravar('maravilha-favs', [...favs]); toast(on ? 'Salvo na sua agenda' : 'Tirado da sua agenda');
-    if (vista === 'programacao' && vis === 'agenda') telaProg(); else $$(`[data-fav="${s.fav}"]`).forEach(x => x.setAttribute('aria-pressed', on));
+    if (vista === 'programacao' && vis === 'agenda') telaProg(); else $$(`[data-fav="${s.fav}"]`).forEach(x => { x.setAttribute('aria-pressed', on); const c = x.querySelector('small'); if (c) c.textContent = on ? 'Na agenda' : 'Salvar'; });
   }
   if (s.vis) { const h = s.vis === 'dias' ? 'programacao' : s.vis; if (h === location.hash.slice(1)) mostra(true); else location.hash = h; }
   if (b.id === 'clima') { const d = $('#cl-d'); d.hidden = !d.hidden; b.setAttribute('aria-expanded', !d.hidden); }
@@ -543,6 +543,7 @@ document.addEventListener('click', e => {
   if (s.aula) queroAula(s.aula, s.quer === '1', b);
   if (b.id === 'bmapa') { const on = $('#pmapa').classList.toggle('on'); b.setAttribute('aria-expanded', on); b.lastChild.textContent = on ? 'Esconder mapa' : 'Ver no mapa'; if (on) mapaDia(); }
   if (s.vai) { const r = $(`#lista .it[data-it="${s.vai}"]`); mDia?.closePopup(); if (r) { abertos.add(s.vai); r.querySelector('details').open = true; r.scrollIntoView({ behavior: 'smooth', block: 'center' }); r.classList.add('pisca'); setTimeout(() => r.classList.remove('pisca'), 1600); } }
+  if (s.van) { $$('[data-van]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#van-dia').hidden = s.van !== 'dia'; $('#van-noite').hidden = s.van !== 'noite'; }
   if (b.id === 'esug') { $('#email').value = b.textContent; er(''); pedeCodigo(); }
   if (b.id === 'blimpa') { busca = $('#busca').value = ''; telaProg(); $('#busca').focus(); }
   if (s.insc) abreInscricao(s.insc);

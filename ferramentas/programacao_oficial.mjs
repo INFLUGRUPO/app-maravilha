@@ -41,7 +41,7 @@ const usados = new Set();
 const novos = A.map(([d, a, b, t, cat, local, info, vagas, tipo]) => {
   const m = s => +s.slice(0, 2) * 60 + +s.slice(3);
   let id = d + '-' + slug(t); if (usados.has(id)) id += '-' + a.replace(':', ''); if (usados.has(id)) id += '-' + b.replace(':', ''); usados.add(id);
-  return { id, t, cat, local, lugar: lugar(local), info: info + (tipo === 'f' ? ' · inscrição pelo Guide' : ''), hi: a, ate: 'até ' + b, ini: base(d) + m(a) * MIN, fim: base(d) + m(b) * MIN, _v: vagas, _t: tipo, _d: d };
+  return { id, t, cat, local, lugar: lugar(local), info: info + (tipo === 'f' ? ' · inscrição pelo Guide' : ''), hi: a, ate: 'até ' + b, ini: base(d) + m(a) * MIN, fim: base(d) + m(b) * MIN, ...(vagas ? { lot: 1 } : {}), _v: vagas, _t: tipo, _d: d };
 });
 const fixos = velho.dias.flatMap(d => d.itens.filter(i => i.atos || d.data === '2026-12-26').map(i => (delete i.dia, { ...i, _d: d.data })));
 // Line-up do Luau conforme a aba Programação Festas, sem Rodrigo Sá (Coletivo Missa), confirmado em 25/12
