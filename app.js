@@ -183,7 +183,7 @@ const leaflet = () => carregaL ||= new Promise((ok, nao) => { if (window.L) retu
 const pino = (n, on) => L.divIcon({ className: '', html: `<span class="pino${on ? ' on' : ''}"><b>${n ?? ''}</b></span>`, iconSize: [30, 30], iconAnchor: [15, 28], popupAnchor: [0, -26] });
 function criaMapa(el, pontos, zoom) {
   const m = L.map(el, { scrollWheelZoom: false, attributionControl: true, zoomControl: true });
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(m);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, detectRetina: true, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(m);
   const b = L.latLngBounds(pontos.length ? pontos : Object.values(LUGARES).map(l => [l[2], l[3]])); m.fitBounds(b, { padding: [34, 34], maxZoom: zoom || 15 });
   return m;
 }
