@@ -110,6 +110,10 @@ html:has(#insc[open]){overflow:hidden}
 #insc .info{padding-top:16px}#insc .falta>label,#insc .falta legend,#insc .falta span{color:var(--acao)}#insc .falta input:not([type=radio]),#insc .falta textarea{border-color:var(--acao)}#insc .falta.aceite input{border-color:var(--acao)}
 .ienvia{position:sticky;bottom:0;background:linear-gradient(transparent,var(--areia) 30%);padding:18px 0 calc(env(safe-area-inset-bottom) + 10px)}
 .dica-spam{margin-top:10px;padding:10px 12px;border-left:3px solid var(--onda);background:light-dark(#fff6ea,#22434c);font-size:14px}
+.patro{padding-top:28px;padding-bottom:8px;border-top:1px solid var(--fio);margin-top:24px}.patro svg{display:block;width:100%;height:auto}.pt-cel{display:flex;flex-wrap:wrap;gap:0 4%;align-items:flex-end}.pt-cel svg{flex:none}
+.pt-pc{display:none!important}.pt-cel svg{margin:4px 0 14px}.pt-cel svg:nth-child(n+3):nth-child(-n+5){margin-bottom:8px}
+@media(prefers-color-scheme:dark){.patro svg{filter:invert(1)}}
+@media(min-width:900px){.patro{grid-column:1/-1}.pt-pc{display:block!important;max-width:1100px;margin:0 auto}.pt-cel{display:none}}
 .nota .lk{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--onda);color:var(--petr)}
 .acoes{display:flex;flex-wrap:wrap;gap:0 24px;padding-top:8px}.acoes .lk{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--onda);font-size:14px;text-align:left;min-height:44px}
 
