@@ -43,15 +43,17 @@
 <section id="programacao">
   <div class="cab ondas"><div class="w"><h1>Programação</h1><button class="lupa" id="blupa" aria-label="Buscar na programação" aria-expanded="false"><svg aria-hidden="true"><use href="#i-lupa"/></svg></button></div></div>
   <div class="fixo"><div class="w">
-    <div class="seg" role="group" aria-label="Visão"><button data-vis="dias">Por dia</button><button data-vis="festas">Festas</button><button data-vis="agenda">Minha agenda</button></div>
+    <div class="seg" role="group" aria-label="Visão"><button data-vis="comece">Comece por aqui</button><button data-vis="dias">Dia</button><button data-vis="festas">Noite</button><button data-vis="agenda">Minha agenda</button></div>
     <div class="dias" id="dias" role="group" aria-label="Escolha o dia"></div>
   </div></div>
-  <div id="v-dias" class="w">
+  <div id="v-comece" class="w" hidden></div>
+  <div id="v-dias" class="w"><div class="pdia"><div class="plista">
     <div class="busca" id="cbusca" hidden><input id="busca" type="search" placeholder="Yoga, surf, Bhaskar" aria-label="Buscar na programação" autocomplete="off"></div>
-    <div id="legenda"></div><div class="filt" id="filt" role="group" aria-label="Tipo de atividade"></div>
+    <div class="filt" id="filt" role="group" aria-label="Tipo de atividade"></div>
+    <button class="lk bmapa so-cel" id="bmapa" aria-expanded="false" aria-controls="pmapa"><svg aria-hidden="true"><use href="#i-map"/></svg><span>Ver no mapa</span></button>
     <div id="lista"></div>
-        <p class="nota">As atividades no mar dependem de vento, ondulação e maré. Horários sujeitos a alteração.</p>
-  </div>
+        <p class="nota">As atividades no mar dependem de vento, ondulação e maré. Horários sujeitos a alteração. <a class="lk" href="#comece">Como funciona e boas práticas</a></p>
+  </div><aside class="pmapa" id="pmapa"><div id="mapa-dia" role="region" aria-label="Mapa das atividades do dia"></div><p class="nota" id="mapa-leg"></p></aside></div></div>
   <div id="v-festas" class="w"></div>
   <div id="v-agenda" class="w"></div>
 </section>
@@ -93,7 +95,7 @@
   <button class="btn" type="submit">Enviar pelo WhatsApp</button><button class="btn b2" type="button" id="smail">Enviar por e-mail</button>
   <p class="nota">A mensagem abre pronta no WhatsApp ou no seu e-mail. Falta só tocar em enviar lá. Não mande senha nem dados de cartão.</p></form></div></section>
 
-<section id="mapa" class="sub"><div class="w"><a class="volta" href="#ajuda"><svg aria-hidden="true"><use href="#i-seta"/></svg>Ajuda</a><h1>Mapa e rotas</h1><svg class="fio" viewBox="0 0 600 9" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M1 5c50-6 92-3 140 0s96 4 150-1 100-3 148 0 100 4 160-1"/></svg><div id="mapasvg"></div><div id="lugares"></div><a class="btn b2" href="https://www.google.com/maps/d/viewer?mid=1j7xB8d58UsDA4_sfXlMDIfqfCDddtAY" target="_blank" rel="noopener">Abrir o mapa completo</a></div></section>
+<section id="mapa" class="sub"><div class="w"><a class="volta" href="#ajuda"><svg aria-hidden="true"><use href="#i-seta"/></svg>Ajuda</a><h1>Mapa e rotas</h1><svg class="fio" viewBox="0 0 600 9" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M1 5c50-6 92-3 140 0s96 4 150-1 100-3 148 0 100 4 160-1"/></svg><div id="mapa-real" hidden role="region" aria-label="Mapa dos lugares do evento"></div><div id="mapasvg"></div><div id="lugares"></div><a class="btn b2" href="https://www.google.com/maps/d/viewer?mid=1j7xB8d58UsDA4_sfXlMDIfqfCDddtAY" target="_blank" rel="noopener">Abrir o mapa completo</a></div></section>
 
 <section id="vans" class="sub"><div class="w"><a class="volta" href="#ajuda"><svg aria-hidden="true"><use href="#i-seta"/></svg>Ajuda</a><h1>Vans do Maravilha</h1><svg class="fio" viewBox="0 0 600 9" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M1 5c50-6 92-3 140 0s96 4 150-1 100-3 148 0 100 4 160-1"/></svg><div class="dentro" style="padding-top:16px"><p>Serviço pago, só para clientes do evento, com rotas e paradas fixas na cidade.</p><ul><li>Durante o dia, das 7h às 17h.</li><li>Nas festas, de 1 hora antes do início até 1 hora depois do fim.</li><li>A compra é no concierge da Vila Maravilha, no check-in.</li></ul></div><button class="btn b2" data-sac="Transporte">Perguntar sobre as vans</button></div></section>
 

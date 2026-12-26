@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const sem = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const PC = matchMedia('(min-width:900px)');
+const PC = matchMedia('(min-width:900px)'); PC.addEventListener?.('change', () => { if (vista === 'programacao' && vis === 'dias') mapaDia(); });
 const HORA = 36e5, DIA = 24 * HORA, agora = () => Date.now();
 const base = d => Date.parse(d + 'T00:00:00-03:00');            // a Taíba está em UTC-3 o ano todo
 const iso = t => new Date(t - 3 * HORA).toISOString().slice(0, 10);
@@ -59,16 +59,19 @@ const seta = '<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg>';
 const CAP = { agendada: 'Agendada', espera: 'Na espera', aguardando: 'Aguardando' };
 const fav = i => {
   const t = tipoAtv(i), aberto = t && agora() < i.fim && apiOn !== false, s = inter[i.id], sit = s && SIT[s.situacao];
-  if (aberto && t === 'interesse') return `<button class="fav vaga${sit ? ' ' + s.situacao : ''}" data-aula="${i.id}" data-quer="${sit ? 0 : 1}" aria-pressed="${!!sit}" aria-label="${sit ? sitTxt(s) + ' em ' + esc(i.t) + '. Tocar duas vezes libera a vaga' : 'Pedir vaga em ' + esc(i.t)}">${ic('cor')}<small>${sit ? CAP[s.situacao] : 'Pedir vaga'}</small></button>`;
+  if (aberto && t === 'interesse') return `<button class="fav ab ${sit ? s.situacao : 'livre'}" data-aula="${i.id}" data-quer="${sit ? 0 : 1}" aria-pressed="${!!sit}" aria-label="${sit ? sitTxt(s) + ' em ' + esc(i.t) + '. Tocar duas vezes libera a vaga' : 'Pedir vaga em ' + esc(i.t)}">${ic('cor')}<span>${sit ? CAP[s.situacao] + (s.fila && s.situacao !== 'agendada' ? ' ' + s.fila + 'º' : '') : 'Pedir vaga'}</span></button>`;
   if (aberto && t === 'formulario') { const f = cfg?.[i.id]?.form;
-    if (sit) return `<span class="fav vaga feito" aria-label="Inscrição enviada">${ic('cor')}<small>Inscrito</small></span>`;
-    if (f) return `<a class="fav insc" href="${esc(f)}" target="_blank" rel="noopener">Inscrever</a>`;
-    if (formDe(i.id)) return `<button class="fav insc" data-insc="${i.id}" aria-label="Fazer inscrição em ${esc(i.t)}">Inscrever</button>`; }
+    if (sit) return `<span class="fav ab agendada" aria-label="Inscrição enviada">${ic('cor')}<span>Inscrito</span></span>`;
+    if (f) return `<a class="fav ab livre" href="${esc(f)}" target="_blank" rel="noopener">Inscrever</a>`;
+    if (formDe(i.id)) return `<button class="fav ab livre" data-insc="${i.id}" aria-label="Fazer inscrição em ${esc(i.t)}">Inscrever</button>`; }
   return `<button class="fav" data-fav="${i.id}" aria-pressed="${favs.has(i.id)}" aria-label="Salvar ${esc(i.t)} na agenda">${ic('cor')}</button>`;
 };
+const duracao = i => { if (i.hi === 'Dia') return ''; const m = Math.round((i.fim - i.ini) / 6e4); return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''); };
+const quem = i => i.info && !i.atos ? (x => x[0].toUpperCase() + x.slice(1))(i.info.split(' · ')[0]) : '';
 const item = (i, av = '', quando = '') => {
   const n = agora(), ja = n >= i.ini && n < i.fim && i.hi !== 'Dia', dur = /^até/.test(i.ate) ? i.hi + ' ' + i.ate : i.hi === 'Dia' ? 'Dia todo' : i.hi + ' ' + i.ate;
-  return `<div class="it"><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3><p>${chip(i)}${ja ? '<span class="ja">Agora</span>, ' : quando ? quando + ', ' : ''}${gemeos.has(i.id) ? esc(i.ate) + ', ' : ''}${esc(i.local)}${pill(i)}</p>${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${i.info ? `<span>${esc(i.info[0].toUpperCase() + i.info.slice(1)).replace(/ · /g, '<br>')}</span>` : ''}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}${acaoAtv(i)}</div></details>${fav(i)}</div>`;
+  const sub = [chip(i).replace(/, $/, ''), ja ? '<span class="ja">Agora</span>' : quando, gemeos.has(i.id) ? esc(i.ate) : '', esc(quem(i))].filter(Boolean).join(' · ');
+  return `<div class="it" data-it="${i.id}"${i.lugar ? ` data-lugar="${i.lugar}"` : ''}><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}${duracao(i) ? `<small>${duracao(i)}</small>` : ''}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}<p class="loc">${esc(i.local)}</p>${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${(x => x ? `<span>${esc(x[0].toUpperCase() + x.slice(1)).replace(/ · /g, '<br>')}</span>` : '')(i.atos ? i.info : (i.info || '').split(' · ').slice(1).join(' · '))}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}${acaoAtv(i)}</div></details>${fav(i)}</div>`;
 };
 const gemeos = new Set(todos.filter(i => todos.some(o => o !== i && o.dia === i.dia && o.hi === i.hi && o.t === i.t)).map(i => i.id));
 const rotulo = d => { const k = Math.round((base(d) - base(iso(agora()))) / DIA); return k === 0 ? 'Hoje' : k === 1 ? 'Amanhã' : dm(d); };
@@ -140,14 +143,14 @@ $('#trilho').addEventListener('keydown', e => { const k = { ArrowRight: 1, Arrow
 /* Como funciona e boas práticas */
 const REGRAS = {
   vaga: ['Como pedir vaga nas aulas', 'Pedir vaga pelo Guide não garante a vaga', [
-    'Nas aulas com <span class="pv">Vagas limitadas</span>, toque no coração. O pedido entra numa fila, por ordem de chegada, e a sua situação aparece embaixo do coração.',
+    'Nas aulas com vagas limitadas, toque em <b>Pedir vaga</b>, ao lado da atividade. O pedido entra numa fila, por ordem de chegada, e a sua situação aparece no próprio botão.',
     '<b>Agendada</b>: você está entre as primeiras vagas.',
     '<b>Na espera</b>: você entra se alguém desistir.',
     '<b>Aguardando</b>: a lista de espera vem antes de você. Vale ir mesmo assim, porque no dia quem falta libera lugar, mas a lista de espera pode ocupar essas vagas.',
     '<b>O agendamento no Guide não garante a vaga.</b> A presença é confirmada no local pela equipe, e quem chega depois do horário pode perder o lugar para a fila.',
-    'Não vai mais? Toque duas vezes no coração para liberar a vaga para a próxima pessoa.',
+    'Não vai mais? Toque duas vezes no botão da aula para liberar a vaga para a próxima pessoa.',
     'A Maravilha Run Club e a LIS Experience têm inscrição própria: toque em <b>Inscrever</b> e preencha o formulário no Guide.',
-    'Nas outras atividades e nas festas, o coração só salva na sua agenda.']],
+    'Nas outras atividades e nas noites, o coração salva na sua agenda, sem pedir vaga.']],
   esporte: ['Boas práticas no esporte', 'Chegue 10 minutos antes e use protetor', [
     'Chegue 10 minutos antes. Depois do horário, a vaga pode ir para quem está na fila.',
     'Protetor solar em todas as atividades, mesmo cedo ou com tempo nublado. Boné ou viseira e óculos escuros ajudam.',
@@ -167,7 +170,48 @@ const REGRAS = {
     'No Samba & Mar, que começa à tarde, vale protetor. À noite, repelente ajuda.']]
 };
 const regra = k => { const [t, sub, l] = REGRAS[k]; return `<details class="ln regra" ${ab('r-' + k)}><summary><span>${t}<small>${sub}</small></span>${seta}</summary><div class="dentro"><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>${k === 'festa' ? '<a class="lk" href="#vans">Ver as vans</a>' : ''}</div></details>`; };
-const legenda = () => `<div class="legenda"><p>${ic('cor')}<span>Toque no coração das aulas com vagas limitadas para pedir a sua vaga. Nas outras atividades, ele salva na sua agenda.</span></p>${regra('vaga')}${regra('esporte')}${regra('festa')}</div>`;
+const bloco = k => { const [t, sub, l] = REGRAS[k]; return `<section class="cb"><h2>${t}</h2><p class="cb-sub">${sub}</p><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>${k === 'festa' ? '<a class="lk" href="#vans">Ver as vans</a>' : ''}</section>`; };
+const comece = () => `<div class="cb-topo"><p>A semana tem aulas de esporte e wellness todas as manhãs e uma festa por noite. Aqui está o que você precisa saber antes de montar a sua agenda.</p>
+  <div class="cb-ex"><div><span class="fav ab livre">${ic('cor')}<span>Pedir vaga</span></span><p>Aulas com vagas limitadas. Toque para entrar na fila.</p></div><div><span class="fav ab livre">Inscrever</span><p>Run Club e LIS. Abre o formulário de inscrição.</p></div><div><span class="fav" aria-hidden="true">${ic('cor')}</span><p>Demais atividades e noites. Salva na sua agenda.</p></div></div></div>
+  ${bloco('vaga')}${bloco('esporte')}${bloco('festa')}<div class="cb-fim"><a class="btn" href="#programacao">Ver a programação do dia</a><a class="btn b2" href="#festas">Ver as noites</a></div>`;
+
+/* Mapa de verdade: Leaflet + base CARTO, carregados só quando alguém abre um mapa */
+let carregaL;
+const leaflet = () => carregaL ||= new Promise((ok, nao) => { if (window.L) return ok(L);
+  const c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'vendor/leaflet.css'; document.head.append(c);
+  const j = document.createElement('script'); j.src = 'vendor/leaflet.js'; j.onload = () => ok(L); j.onerror = () => { carregaL = null; nao(); }; document.head.append(j); });
+const pino = (n, on) => L.divIcon({ className: '', html: `<span class="pino${on ? ' on' : ''}"><b>${n ?? ''}</b></span>`, iconSize: [30, 30], iconAnchor: [15, 28], popupAnchor: [0, -26] });
+function criaMapa(el, pontos, zoom) {
+  const m = L.map(el, { scrollWheelZoom: false, attributionControl: true, zoomControl: true });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>' }).addTo(m);
+  const b = L.latLngBounds(pontos.length ? pontos : Object.values(LUGARES).map(l => [l[2], l[3]])); m.fitBounds(b, { padding: [34, 34], maxZoom: zoom || 15 });
+  return m;
+}
+let mDia, gDia, pinos = {};
+async function mapaDia() {
+  const el = $('#mapa-dia'); if (!el || el.offsetParent === null) return;
+  try { await leaflet(); } catch { el.innerHTML = '<p class="nota">O mapa precisa de internet.</p>'; return; }
+  const its = [...$$('#lista .it[data-lugar]')].map(e => porId[e.dataset.it]).filter(Boolean), grupos = {};
+  its.forEach(i => (grupos[i.lugar] = grupos[i.lugar] || []).push(i));
+  if (!mDia) { mDia = criaMapa(el, Object.keys(grupos).map(k => [LUGARES[k][2], LUGARES[k][3]])); gDia = L.layerGroup().addTo(mDia); } else mDia.invalidateSize();
+  gDia.clearLayers(); pinos = {};
+  const ks = Object.keys(grupos); if (!ks.length) { $('#mapa-leg').textContent = 'As atividades deste filtro não têm um ponto no mapa.'; return; }
+  ks.forEach(k => { const l = LUGARES[k], g = grupos[k];
+    pinos[k] = L.marker([l[2], l[3]], { icon: pino(g.length) }).addTo(gDia).bindPopup(`<b>${esc(l[0])}</b><ul class="pop">${g.map(i => `<li><button data-vai="${i.id}">${i.hi === 'Dia' ? 'Dia todo' : i.hi} ${esc(i.t)}</button></li>`).join('')}</ul><a href="${rota(k)}" target="_blank" rel="noopener">Abrir rota</a>`, { maxWidth: 260 }); });
+  mDia.fitBounds(L.latLngBounds(ks.map(k => [LUGARES[k][2], LUGARES[k][3]])), { padding: [40, 40], maxZoom: 15 });
+  $('#mapa-leg').textContent = `${its.length} ${its.length === 1 ? 'atividade' : 'atividades'} em ${ks.length} ${ks.length === 1 ? 'lugar' : 'lugares'}. Toque num ponto para ver o que acontece lá.`;
+}
+const acende = (k, on) => { const p = pinos[k]; if (p) p.setIcon(pino(p.options.icon.options.html.match(/<b>(\d*)</)[1], on)); };
+document.addEventListener('mouseover', e => { const r = e.target.closest?.('#lista .it[data-lugar]'); if (r !== acende.r) { if (acende.r) acende(acende.r.dataset.lugar, false); acende.r = r; if (r) acende(r.dataset.lugar, true); } });
+let mGeral;
+async function mapaGeral() {
+  const el = $('#mapa-real'); if (!el) return;
+  try { await leaflet(); } catch { return; }
+  $('#mapasvg').hidden = true; el.hidden = false;
+  if (mGeral) return mGeral.invalidateSize();
+  mGeral = criaMapa(el, Object.values(LUGARES).map(l => [l[2], l[3]]), 14);
+  Object.entries(LUGARES).forEach(([k, l]) => L.marker([l[2], l[3]], { icon: pino('') }).addTo(mGeral).bindPopup(`<b>${esc(l[0])}</b><br>${esc(l[1])}<br><a href="${rota(k)}" target="_blank" rel="noopener">Abrir rota</a>`));
+}
 
 /* Programação */
 const FILT = [['tudo', 'Tudo'], ['move', 'Yoga e treino'], ['beach', 'Areia'], ['ocean', 'Mar'], ['connect', 'Experiências'], ['festa', 'Festas']];
@@ -180,14 +224,16 @@ function lista() {
     const l = todos.filter(i => passa(i) && sem([i.t, i.local, i.info, ...(i.atos || []).map(a => a.n)].join(' ')).includes(q));
     $('#lista').innerHTML = l.length ? `<div class="cols">${dias.filter(d => l.some(i => i.dia === d)).map(d => `<div class="per"><p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => item(i)).join('')}</div>`).join('')}</div>` : `<p class="vazio">Nada encontrado para “${esc(busca)}”. Tente outra palavra, como yoga, surf ou o nome de um artista.</p><button class="btn b2" id="blimpa">Limpar busca</button>`;
   } else { const l = dias.find(d => d.data === dia).itens.filter(passa); $('#lista').innerHTML = l.length ? periodos(l) : '<p class="vazio">Nada desse tipo neste dia. Escolha outro dia ou toque em Tudo.</p>'; }
+  if (PC.matches || $('#pmapa').classList.contains('on')) mapaDia();
 }
 function telaProg() {
   $$('[data-vis]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vis === vis));
-  for (const v of ['dias', 'festas', 'agenda']) $('#v-' + v).hidden = v !== vis;
+  for (const v of ['comece', 'dias', 'festas', 'agenda']) $('#v-' + v).hidden = v !== vis;
+  if (vis === 'comece') { $('#v-comece').innerHTML = comece(); gravar('maravilha-comecou', 1); }
   $('#dias').hidden = vis !== 'dias';
   if (vis === 'dias') {
     $('#dias').innerHTML = dias.map(d => `<button data-dia="${d.data}" aria-label="${d.semana}, ${dm(d.data)}" aria-pressed="${d.data === dia && !busca}">${d.semana.slice(0, 3)}<span>${d.data.slice(8)}</span></button>`).join('');
-    $('#filt').innerHTML = FILT.map(([k, n]) => `<button data-filt="${k}" aria-pressed="${k === filtro}">${n}</button>`).join(''); $('#legenda').innerHTML = legenda(); lista();
+    $('#filt').innerHTML = FILT.map(([k, n]) => `<button data-filt="${k}" aria-pressed="${k === filtro}">${n}</button>`).join(''); lista();
   } else if (vis === 'festas') {
     const n = agora(), meu = minhasFestas();
     if (!telaProg.abriu) { telaProg.abriu = 1; const p = festas.find(f => n < f.fim); if (PC.matches) festas.forEach(f => abertos.add('f-' + f.id)); else if (p) abertos.add('f-' + p.id); }
@@ -319,12 +365,11 @@ const pill = i => true ? '' : // o botão ao lado do nome já diz que tem vaga o
 function acaoAtv(i) {
   const t = tipoAtv(i); if (!t || agora() > i.fim) return '';
   const s = inter[i.id];
-  if (s && SIT[s.situacao]) return `<span class="st"><b>${sitTxt(s)}</b>. ${SIT[s.situacao][1]}</span>${t === 'interesse' ? `<button class="lk" data-aula="${i.id}" data-quer="0">Desistir da vaga</button>` : '<span>Para cancelar a inscrição, fale com a gente em Ajuda.</span>'}`;
+  if (s && SIT[s.situacao]) return `<span class="st"><b>${sitTxt(s)}</b>. ${SIT[s.situacao][1]}</span>${t === 'interesse' ? '<span>Para liberar a vaga, toque duas vezes no botão da aula.</span>' : '<span>Para cancelar a inscrição, fale com a gente em Ajuda.</span>'}`;
   if (t === 'formulario') {
-    const f = cfg?.[i.id]?.form; if (f) return `<a class="btn b2 atv" href="${esc(f)}" target="_blank" rel="noopener">Fazer inscrição</a>`;
-    return formDe(i.id) && apiOn !== false ? `<button class="btn b2 atv" data-insc="${i.id}">Fazer inscrição</button>` : '<span>Inscrição pela organização. Fale com a gente em Ajuda.</span>';
+    return cfg?.[i.id]?.form || (formDe(i.id) && apiOn !== false) ? '<span>Inscrição própria. Toque em Inscrever para preencher o formulário.</span>' : '<span>Inscrição pela organização. Fale com a gente em Ajuda.</span>';
   }
-  return apiOn === false ? '' : `<button class="btn b2 atv" data-aula="${i.id}" data-quer="1">Quero participar</button>`;
+  return apiOn === false ? '' : '<span>Vagas limitadas. Toque em Pedir vaga para entrar na fila. O agendamento no Guide não garante a vaga.</span>';
 }
 async function queroAula(id, quer, b) {
   if (!perfil.token) { pend = { tipo: 'aula', id }; abreEntrada(`Entre com o e-mail da sua conta na Zig e o pedido de vaga em ${porId[id]?.t || 'aula'} segue sozinho.`); return; }
@@ -462,11 +507,11 @@ $('#fsac').onsubmit = e => { e.preventDefault(); const t = montaSac(); if (t) ab
 $('#smail').onclick = () => { const t = montaSac(); if (t) abre('mailto:contato@reveillonmaravilha.com.br?subject=' + encodeURIComponent('App Maravilha: ' + assunto) + '&body=' + encodeURIComponent(t)); };
 
 /* Navegação: cada endereço leva a uma tela e, se for o caso, a um ponto dela */
-const ROTA = { hoje: ['hoje'], inicio: ['hoje'], programacao: ['programacao', 'dias'], festas: ['programacao', 'festas'], noites: ['programacao', 'festas'], agenda: ['programacao', 'agenda'], ingresso: ['ingresso'], avisos: ['avisos'], ajuda: ['ajuda'], info: ['ajuda'], mapa: ['mapa'], guia: ['guia'], vans: ['vans'], atendimento: ['atendimento'], duvidas: ['duvidas'] };
-const TELA = { hoje: telaHoje, programacao: telaProg, ingresso: telaIngresso, avisos: telaAvisos, guia: telaGuia }, MAE = { guia: 'hoje', mapa: 'ajuda', vans: 'ajuda', atendimento: 'ajuda', duvidas: 'ajuda' };
+const ROTA = { hoje: ['hoje'], inicio: ['hoje'], comece: ['programacao', 'comece'], programacao: ['programacao', 'dias'], festas: ['programacao', 'festas'], noites: ['programacao', 'festas'], agenda: ['programacao', 'agenda'], ingresso: ['ingresso'], avisos: ['avisos'], ajuda: ['ajuda'], info: ['ajuda'], mapa: ['mapa'], guia: ['guia'], vans: ['vans'], atendimento: ['atendimento'], duvidas: ['duvidas'] };
+const TELA = { hoje: telaHoje, programacao: telaProg, ingresso: telaIngresso, avisos: telaAvisos, guia: telaGuia, mapa: mapaGeral }, MAE = { guia: 'hoje', mapa: 'ajuda', vans: 'ajuda', atendimento: 'ajuda', duvidas: 'ajuda' };
 function mostra(rolar) {
   const r = ROTA[location.hash.slice(1)] || ROTA.hoje, mesma = vista === r[0]; if (vista === 'avisos' && r[0] !== 'avisos') novos.clear();
-  vista = r[0]; if (r[1]) vis = r[1];
+  vista = r[0]; if (r[1]) vis = r[1]; if (location.hash === '#programacao' && !ler('maravilha-comecou', 0)) vis = 'comece';
   $$('main>section').forEach(s => s.classList.toggle('on', s.id === vista));
   $$('.tabs a').forEach(a => a.hash === '#' + (MAE[vista] || vista) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   TELA[vista]?.();
@@ -482,7 +527,7 @@ document.addEventListener('click', e => {
     const on = !favs.has(s.fav); on ? favs.add(s.fav) : favs.delete(s.fav); gravar('maravilha-favs', [...favs]); toast(on ? 'Salvo na sua agenda' : 'Tirado da sua agenda');
     if (vista === 'programacao' && vis === 'agenda') telaProg(); else $$(`[data-fav="${s.fav}"]`).forEach(x => x.setAttribute('aria-pressed', on));
   }
-  if (s.vis) { if ((s.vis === 'dias' ? 'programacao' : s.vis) === location.hash.slice(1)) mostra(true); else location.hash = s.vis === 'dias' ? 'programacao' : s.vis; }
+  if (s.vis) { const h = s.vis === 'dias' ? 'programacao' : s.vis; if (h === location.hash.slice(1)) mostra(true); else location.hash = h; }
   if (b.id === 'clima') { const d = $('#cl-d'); d.hidden = !d.hidden; b.setAttribute('aria-expanded', !d.hidden); }
   if (s.festa) { telaProg.abriu = 1; festas.forEach((f, k) => abertos[PC.matches || k === +s.festa ? 'add' : 'delete']('f-' + f.id)); vai('festas'); setTimeout(() => PC.matches ? $('#f' + s.festa + ' summary').focus() : scrollTo(0, $('#f' + s.festa).getBoundingClientRect().top + scrollY - $('.fixo').offsetHeight), 260); }
   if (s.dia) mudaDia(s.dia);
@@ -494,6 +539,8 @@ document.addEventListener('click', e => {
   if (b.id === 'bedita') abreEntrada(perfil.zig ? 'Entre de novo com o e-mail da sua conta na Zig.' : '');
   if (b.id === 'bzigin') abreEntrada('Use o e-mail da sua conta na Zig.');
   if (s.aula) queroAula(s.aula, s.quer === '1', b);
+  if (b.id === 'bmapa') { const on = $('#pmapa').classList.toggle('on'); b.setAttribute('aria-expanded', on); b.lastChild.textContent = on ? 'Esconder mapa' : 'Ver no mapa'; if (on) mapaDia(); }
+  if (s.vai) { const r = $(`#lista .it[data-it="${s.vai}"]`); mDia?.closePopup(); if (r) { abertos.add(s.vai); r.querySelector('details').open = true; r.scrollIntoView({ behavior: 'smooth', block: 'center' }); r.classList.add('pisca'); setTimeout(() => r.classList.remove('pisca'), 1600); } }
   if (b.id === 'esug') { $('#email').value = b.textContent; er(''); pedeCodigo(); }
   if (b.id === 'blimpa') { busca = $('#busca').value = ''; telaProg(); $('#busca').focus(); }
   if (s.insc) abreInscricao(s.insc);
