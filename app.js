@@ -204,7 +204,7 @@ async function pedeCodigo() {
   if (j.espere) er('Já enviamos um código há menos de 1 minuto. Confira o seu e-mail.');
 }
 $('#e1').onsubmit = e => { e.preventDefault(); pedeCodigo(); };
-$('#ereenv').onclick = async () => { $('#email').value = eEmail; const j = await API('codigo', { email: eEmail }); er(j.erro ? 'Não conseguimos reenviar agora.' : 'Enviamos um novo código. Se ele não chegar, confira se este é o e-mail da sua conta na Zig.'); reenvio(); };
+$('#ereenv').onclick = async () => { $('#email').value = eEmail; const j = await API('codigo', { email: eEmail }); er(j.erro ? 'Não conseguimos reenviar agora.' : 'Enviamos um novo código. Confira o Spam e a aba Promoções. Se não chegar, confira se este é o e-mail da sua conta na Zig.'); reenvio(); };
 $('#e2').onsubmit = async e => {
   e.preventDefault(); const codigo = $('#ecod').value.replace(/\D/g, '');
   if (codigo.length !== 6) { er('O código tem 6 números.'); $('#ecod').focus(); return; }
