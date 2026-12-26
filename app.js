@@ -38,7 +38,7 @@ const FAQ = [
   ['O que tem na vila?', 'Mercados, farmácias, restaurantes, lojas e serviços essenciais. No fim do ano a vila enche, então resolva compras e reservas cedo.'],
   ['Como entro no Guide?', 'Digite o e-mail da sua conta na Zig, o mesmo da compra ou o que recebeu o ingresso. O Guide traz o seu nome e os seus ingressos. Não pedimos senha.'],
   ['O Guide guarda os meus dados?', 'O seu nome, os seus ingressos e a sua agenda ficam salvos no seu aparelho. Quando você pede vaga numa aula, o seu nome e e-mail vão para a lista da equipe. Se trocar de celular ou limpar o navegador, é só entrar de novo. Para apagar, abra Meu ingresso e toque em Sair e apagar meus dados.'],
-  ['Como funcionam as vagas nas aulas?', 'Nas aulas com vagas limitadas, abra a atividade na programação e toque em Quero participar. Quem pede primeiro fica agendado; depois vem a lista de espera e, por fim, quem aguarda vaga. Se não puder ir, toque em Desistir da vaga para liberar o lugar. A Maravilha Run Club e a LIS Experience têm inscrição própria, no botão Fazer inscrição da atividade. A LIS é restrita a convidados.'],
+  ['Como funcionam as vagas nas aulas?', 'Nas aulas com vagas limitadas, toque no coração ao lado da atividade. Quem pede primeiro fica agendado; depois vem a lista de espera e, por fim, quem aguarda vaga. O agendamento no Guide não garante a vaga: a presença é confirmada no local, então chegue 10 minutos antes. Se não puder ir, toque duas vezes no coração para liberar o lugar. A Maravilha Run Club e a LIS Experience têm inscrição própria, no botão Inscrever. A LIS é restrita a convidados.'],
   ['O Guide funciona sem internet?', 'A programação, a sua agenda e as informações abrem sem sinal depois do primeiro acesso. Avisos novos, mapa completo e ingresso precisam de internet.']
 ];
 
@@ -311,7 +311,7 @@ async function sincroniza(forca) {
 /* Aulas: inscrição por formulário (Running Tour e LIS) ou "Quero participar" com fila calculada pela planilha de vagas */
 const tipoAtv = i => cfg ? cfg[i.id]?.tipo || '' : i.atos || i.hi === 'Dia' || !['move', 'beach', 'ocean', 'connect'].includes(i.cat) ? '' : /run club|lis experience/i.test(i.t) ? 'formulario' : 'interesse';
 const formDe = id => /run-club|running/.test(id) ? 'running' : /lis-experience/.test(id) ? 'lis' : '';
-const SIT = { agendada: ['Agendada', 'Sua vaga está garantida.'], espera: ['Lista de espera', 'Você entra se alguém desistir.'], aguardando: ['Aguardando vaga', 'Avisamos se abrir vaga.'] };
+const SIT = { agendada: ['Agendada', 'Chegue 10 minutos antes para confirmar a vaga no local.'], espera: ['Lista de espera', 'Você entra se alguém desistir. O agendamento não garante a vaga.'], aguardando: ['Aguardando vaga', 'Vale ir: no dia, quem falta libera lugar, mas a lista de espera vem antes.'] };
 const sitTxt = s => SIT[s.situacao] ? SIT[s.situacao][0] + (s.fila && s.situacao !== 'agendada' ? `, ${s.fila}º da fila` : '') : '';
 const chip = i => { const s = inter[i.id]; if (s && SIT[s.situacao]) return `<span class="ja">${sitTxt(s)}</span>, `; const t = tipoAtv(i); return ''; };
 const pill = i => true ? '' : // o botão ao lado do nome já diz que tem vaga ou inscrição
