@@ -36,6 +36,7 @@ const FAQ = [
   ['Posso levar o meu equipamento?', 'Pode. A organização não se responsabiliza por danos, perdas ou extravios.'],
   ['O ingresso é transferível? E se eu precisar cancelar?', 'O ingresso é pessoal e intransferível. O cancelamento é pedido direto à Zig, em até 7 dias úteis após a compra, e não é aceito nas 48 horas antes do início do evento, em 26/12.'],
   ['O que tem na vila?', 'Mercados, farmácias, restaurantes, lojas e serviços essenciais. No fim do ano a vila enche, então resolva compras e reservas cedo.'],
+  ['Como entro no Guide?', 'Digite o e-mail da sua conta na Zig, o mesmo da compra ou o que recebeu o ingresso. O Guide traz o seu nome e os seus ingressos. Não pedimos senha.'],
   ['O Guide guarda os meus dados?', 'O seu nome, os seus ingressos e a sua agenda ficam salvos no seu aparelho. Quando você pede vaga numa aula, o seu nome e e-mail vão para a lista da equipe. Se trocar de celular ou limpar o navegador, é só entrar de novo. Para apagar, abra Meu ingresso e toque em Sair e apagar meus dados.'],
   ['Como funcionam as vagas nas aulas?', 'Nas aulas com vagas limitadas, abra a atividade na programação e toque em Quero participar. Quem pede primeiro fica agendado; depois vem a lista de espera e, por fim, quem aguarda vaga. Se não puder ir, toque em Desistir da vaga para liberar o lugar. A Maravilha Run Club e a LIS Experience têm inscrição própria, no botão Fazer inscrição da atividade. A LIS é restrita a convidados.'],
   ['O Guide funciona sem internet?', 'A programação, a sua agenda e as informações abrem sem sinal depois do primeiro acesso. Avisos novos, mapa completo e ingresso precisam de internet.']
@@ -195,13 +196,15 @@ function reenvio() { const b = $('#ereenv'); let s = 60; b.disabled = true; clea
 async function pedeCodigo() {
   const email = $('#email').value.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { er('Confira o e-mail. Ele precisa ter @ e um domínio, como nome@gmail.com.'); $('#email').focus(); return; }
-  const b = $('#e1ok'); espera(b, 'Enviando…'); const j = await API('codigo', { email }); solta(b);
-  if (j.erro === 'desligado') { passo('fentra', '#enome'); er('O login por e-mail ainda não está disponível. Por enquanto, entre sem e-mail.'); return; }
-  if (j.erro === 'rede') return er('Sem internet. Tente de novo quando tiver sinal.');
-  if (j.erro === 'cota') return er('Muitos acessos agora. Tente de novo em alguns minutos ou entre sem e-mail.');
-  if (j.erro) return er('Não conseguimos enviar agora. Tente de novo em instantes.');
-  eEmail = email; $('#emostra').textContent = email; $('#ecod').value = ''; passo('e2', '#ecod'); reenvio();
-  if (j.espere) er('Já enviamos um código há menos de 1 minuto. Confira o seu e-mail.');
+  const b = $('#e1ok'); espera(b, 'Entrando…'); const j = await API('direto', { email }); solta(b);
+  if (j.perfil) { aplicaZig(j.perfil, email, j.token); $('#entrada').close(); mostra(true); sincroniza(true); toast(`Olá, ${perfil.nome.split(' ')[0] || 'boas-vindas'}! Suas festas estão na agenda`); return; }
+  const msg = { 'sem-ingresso': 'Não encontramos ingresso para este e-mail. Use o e-mail da sua conta na Zig, o mesmo da compra ou o que recebeu o ingresso.', tentativas: 'Muitas tentativas com este e-mail. Tente de novo mais tarde.', email: 'Confira o e-mail digitado.', rede: 'Sem internet. Tente de novo quando tiver sinal.' };
+  if (j.erro === 'acao') { // script ainda na versão antiga: segue pelo código por e-mail
+    const k = await API('codigo', { email }); if (k.erro) return er('Não conseguimos entrar agora. Tente de novo em instantes ou entre sem e-mail.');
+    eEmail = email; $('#emostra').textContent = email; $('#ecod').value = ''; passo('e2', '#ecod'); reenvio(); return;
+  }
+  if (j.erro === 'desligado') { passo('fentra', '#enome'); er('A entrada por e-mail não está disponível agora. Por enquanto, entre sem e-mail.'); return; }
+  er(msg[j.erro] || 'Não conseguimos entrar agora. Tente de novo em instantes ou entre sem e-mail.');
 }
 $('#e1').onsubmit = e => { e.preventDefault(); pedeCodigo(); };
 $('#ereenv').onclick = async () => { $('#email').value = eEmail; const j = await API('codigo', { email: eEmail }); er(j.erro ? 'Não conseguimos reenviar agora.' : 'Enviamos um novo código. Confira o Spam e a aba Promoções. Se não chegar, confira se este é o e-mail da sua conta na Zig.'); reenvio(); };

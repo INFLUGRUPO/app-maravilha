@@ -41,3 +41,6 @@ Na primeira abertura, o app pede o nome e os ingressos comprados (tela `#entrada
 ## Programação oficial e inscrições
 - Esportes e wellness: `ferramentas/programacao_oficial.mjs` (conferida em 25/12 com a planilha oficial Central de Resultados e com as artes do design; quando divergem, valem as artes). Rodar `node ferramentas/programacao_oficial.mjs` regera dados.js e api/_dados.json e grava em /tmp/aulas2.json as linhas para a aba Aulas.
 - Inscrição dentro do Guide (Run Club e LIS): perguntas em `formularios.js`; respostas vão para a aba "Inscrições" da planilha de vagas (criada pelo script na primeira inscrição). Tem dados de saúde: compartilhar só com quem avalia a segurança.
+
+## Entrada sem código (25/12)
+A pedido da produção, a entrada é só com o e-mail da Zig (ação `direto` do script), sem código. Risco aceito: quem souber o e-mail de outra pessoa vê nome e ingressos dela e pode mexer nos pedidos de vaga dela. As respostas dos formulários nunca são mostradas. Se o script estiver numa versão sem `direto`, o Guide volta ao código por e-mail.

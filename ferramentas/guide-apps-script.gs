@@ -6,6 +6,7 @@
  *
  * O que ele faz:
  *  - codigo:    recebe um e-mail; se houver ingresso para ele na Base Zig, envia um código de 6 dígitos (vale 10 min).
+ *  - direto:   entra só com o e-mail (decisão da produção em 25/12: sem código). Devolve nome e ingressos, sem QR code.
  *  - entrar:    confere o código e devolve nome, ingressos (sem QR code) e uma sessão assinada.
  *  - meus:      com a sessão, devolve os ingressos atualizados e a situação de cada interesse.
  *  - interesse: com a sessão, marca ou desmarca interesse numa aula e devolve a posição.
@@ -52,6 +53,7 @@ function trata(q) {
     if (q.acao === 'config') return { config: aulas() };
     if (q.acao === 'codigo') return codigo(q.email);
     if (q.acao === 'entrar') return entrar(q.email, q.codigo);
+    if (q.acao === 'direto') return direto(q.email);
     if (q.acao === 'meus') return meus(sessao(q.token));
     if (q.acao === 'interesse') return interesse(sessao(q.token), String(q.atividade || ''), q.quer === true);
     if (q.acao === 'inscricao') return inscricao(sessao(q.token), String(q.atividade || ''), q.respostas);
@@ -86,6 +88,18 @@ function codigo(email) {
   if (GmailApp.getAliases().indexOf(REMETENTE) >= 0) op.from = REMETENTE;
   GmailApp.sendEmail(email, assunto, texto, op);
   return { ok: true };
+}
+
+// Entrada só com o e-mail, sem código (decidido pela produção em 25/12/2026). Limite de 30 tentativas por e-mail por hora.
+function direto(email) {
+  email = norm(email);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 120) return { erro: 'email' };
+  const c = CacheService.getScriptCache(), n = +(c.get('dir:' + email) || 0);
+  if (n >= 30) return { erro: 'tentativas' };
+  c.put('dir:' + email, String(n + 1), 3600);
+  const p = perfil(email);
+  if (!p) return { erro: 'sem-ingresso' };
+  return { perfil: p, token: assina(email) };
 }
 
 function entrar(email, cod) {

@@ -1,6 +1,6 @@
 // Ponte entre o Guide e o Apps Script da planilha de vagas (ferramentas/guide-apps-script.gs).
 // Endereços e chaves ficam só nas variáveis da Vercel: GUIDE_SCRIPT_URL, GUIDE_SCRIPT_CHAVE e, opcionais, GUIDE_SCRIPT_URL_RESERVA e GUIDE_SCRIPT_CHAVE_RESERVA.
-const ACOES = ['config', 'codigo', 'entrar', 'meus', 'interesse', 'inscricao'];
+const ACOES = ['config', 'codigo', 'entrar', 'direto', 'meus', 'interesse', 'inscricao'];
 const corta = (s, n) => String(s ?? '').slice(0, n);
 
 async function corpo(req) {
