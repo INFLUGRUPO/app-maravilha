@@ -32,7 +32,7 @@ const FAQ = [
   ['Quais festas têm open bar?', 'Alma Brasileira (28/12), Brisa (29/12) e Réveillon Maravilha (31/12) têm open bar premium. No Luau Uaradei (27/12) e no Samba & Mar (30/12) o bar tem consumo à parte.'],
   ['Menor de 18 anos pode entrar?', 'O evento é para maiores de 18. Menores entram só com pai, mãe ou responsável legal. Avós e irmãos maiores de 18 também podem acompanhar, com autorização dos pais. Menores de 12 não pagam, mas precisam de cortesia nominal emitida antes pela organização, sujeita à disponibilidade. A partir de 12 anos completos, o ingresso é pago. Valem as regras do Juízo da Infância e da Juventude de São Gonçalo do Amarante.'],
   ['As atividades de esporte e wellness estão incluídas?', 'As atividades da programação estão incluídas nos pacotes. As aulas de kitesurf são pagas à parte, exceto no pacote GoKite by Duotone. Algumas pedem inscrição prévia, indicada em cada atividade.'],
-  ['Como faço a inscrição prévia?', 'Fale com o nosso atendimento, no começo desta página, e diga a atividade e o dia.'],
+  ['Como faço a inscrição prévia?', 'Na Programação, toque na atividade. Nas aulas com vagas limitadas, toque em Quero participar. Na Maravilha Run Club e na LIS Experience, toque em Fazer inscrição e preencha o formulário no próprio Guide.'],
   ['Posso levar o meu equipamento?', 'Pode. A organização não se responsabiliza por danos, perdas ou extravios.'],
   ['O ingresso é transferível? E se eu precisar cancelar?', 'O ingresso é pessoal e intransferível. O cancelamento é pedido direto à Zig, em até 7 dias úteis após a compra, e não é aceito nas 48 horas antes do início do evento, em 26/12.'],
   ['O que tem na vila?', 'Mercados, farmácias, restaurantes, lojas e serviços essenciais. No fim do ano a vila enche, então resolva compras e reservas cedo.'],
@@ -44,7 +44,7 @@ const FAQ = [
 
 let favs = new Set(ler('maravilha-favs', [])), vis = 'dias', filtro = 'tudo', busca = '', vista = '';
 let avisos = ler('maravilha-avisos', []), lidos = new Set(ler('maravilha-lidos', [])), novos = new Set(), assunto = ler('maravilha-sac', {}).assunto || '';
-const hoje0 = iso(agora()); let dia = dias.some(d => d.data === hoje0) ? hoje0 : dias[1].data;
+const hoje0 = iso(agora()); let dia = dias.some(d => d.data === hoje0) ? hoje0 : hoje0 > dias[dias.length - 1].data ? dias[dias.length - 1].data : dias[1].data;
 const AVULSO = 'Ingresso avulso', antigo = ler('maravilha-pacote', null); // quem já tinha escolhido pacote encontra a escolha preenchida
 let perfil = { nome: '', pac: [], av: [], ...ler('maravilha-perfil', PACOTES[antigo] ? { pac: [antigo], av: antigo === AVULSO ? festas.map((f, k) => k).filter(k => favs.has(festas[k].id)) : [] } : {}) };
 perfil.pac = perfil.pac.filter(p => PACOTES[p]); // ignora nome de pacote que deixou de existir
@@ -59,8 +59,9 @@ const seta = '<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg>';
 const fav = i => `<button class="fav" data-fav="${i.id}" aria-pressed="${favs.has(i.id)}" aria-label="Salvar ${esc(i.t)} na agenda">${ic('cor')}</button>`;
 const item = (i, av = '', quando = '') => {
   const n = agora(), ja = n >= i.ini && n < i.fim && i.hi !== 'Dia', dur = /^até/.test(i.ate) ? i.hi + ' ' + i.ate : i.hi === 'Dia' ? 'Dia todo' : i.hi + ' ' + i.ate;
-  return `<div class="it"><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3><p>${chip(i)}${ja ? '<span class="ja">Agora</span>, ' : quando ? quando + ', ' : ''}${esc(i.local)}${pill(i)}</p>${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${i.info ? `<span>${esc(i.info[0].toUpperCase() + i.info.slice(1)).replace(/ · /g, '<br>')}</span>` : ''}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}${acaoAtv(i)}</div></details>${fav(i)}</div>`;
+  return `<div class="it"><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3><p>${chip(i)}${ja ? '<span class="ja">Agora</span>, ' : quando ? quando + ', ' : ''}${gemeos.has(i.id) ? esc(i.ate) + ', ' : ''}${esc(i.local)}${pill(i)}</p>${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${i.info ? `<span>${esc(i.info[0].toUpperCase() + i.info.slice(1)).replace(/ · /g, '<br>')}</span>` : ''}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}${acaoAtv(i)}</div></details>${fav(i)}</div>`;
 };
+const gemeos = new Set(todos.filter(i => todos.some(o => o !== i && o.dia === i.dia && o.hi === i.hi && o.t === i.t)).map(i => i.id));
 const rotulo = d => { const k = Math.round((base(d) - base(iso(agora()))) / DIA); return k === 0 ? 'Hoje' : k === 1 ? 'Amanhã' : dm(d); };
 
 /* Hoje: o horizonte acompanha a hora real na Taíba */
@@ -78,7 +79,7 @@ function telaHoje() {
   const [b, c] = falta > 1 ? [`Faltam ${falta} dias`, 'para a primeira noite, o Luau Uaradei'] : falta === 1 ? ['Bem-vindo à Taíba', 'Hoje é dia de check-in e do primeiro mergulho']
     : noite ? [noite.t, n >= noite.ini ? (ato ? 'No palco agora: ' + ato.n : 'Acontecendo agora') : 'Hoje, às ' + noite.hi]
     : n > FIM ? ['Até a próxima', 'Obrigado por viver essa semana com a gente'] : h === '2027-01-01' ? ['Feliz 2027', 'O Beach Club está aberto, sem pressa'] : ['A vida é uma maravilha', 'Último dia, com recovery e música no Beach Club'];
-  $('#c1').textContent = perfil.nome ? 'Olá, ' + perfil.nome.split(' ')[0] : ''; $('#ting-s').textContent = perfil.nome ? (perfil.pac.length > 1 ? perfil.pac.length + ' tipos de ingresso' : perfil.pac[0]) : 'O QR code fica no app da Zig';
+  $('#c1').textContent = perfil.nome ? 'Olá, ' + perfil.nome.split(' ')[0] : ''; $('#ting-s').textContent = perfil.nome ? (perfil.pac.length > 1 ? perfil.pac[0] + ' + ' + (perfil.pac.length - 1) : perfil.pac[0] || 'Ver meus ingressos') : 'O QR code fica no app da Zig';
   $('#c2').textContent = b; $('#c3').textContent = c;
   const u = avisos[0], novo = u && !lidos.has(u.id);
   $('#destaque').innerHTML = u ? `<a class="ln" href="#avisos">${ic('sino')}<span>${esc(u.titulo)}<small>${u.tipo === 'urgente' ? '<span class="ja">Aviso urgente</span>' : novo ? '<span class="ja">Aviso novo</span>' : 'Último aviso'}</small></span>${seta}</a>` : '';
@@ -136,7 +137,7 @@ function lista() {
   const q = sem(busca.trim());
   if (q) {
     const l = todos.filter(i => passa(i) && sem([i.t, i.local, i.info, ...(i.atos || []).map(a => a.n)].join(' ')).includes(q));
-    $('#lista').innerHTML = l.length ? `<div class="cols">${dias.filter(d => l.some(i => i.dia === d)).map(d => `<div class="per"><p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => item(i)).join('')}</div>`).join('')}</div>` : `<p class="vazio">Nada encontrado para “${esc(busca)}”.</p>`;
+    $('#lista').innerHTML = l.length ? `<div class="cols">${dias.filter(d => l.some(i => i.dia === d)).map(d => `<div class="per"><p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => item(i)).join('')}</div>`).join('')}</div>` : `<p class="vazio">Nada encontrado para “${esc(busca)}”. Tente outra palavra, como yoga, surf ou o nome de um artista.</p><button class="btn b2" id="blimpa">Limpar busca</button>`;
   } else { const l = dias.find(d => d.data === dia).itens.filter(passa); $('#lista').innerHTML = l.length ? periodos(l) : '<p class="vazio">Nada desse tipo neste dia. Escolha outro dia ou toque em Tudo.</p>'; }
 }
 function telaProg() {
@@ -155,7 +156,7 @@ function telaProg() {
     const l = [...favs].map(x => porId[x]).filter(Boolean).sort((a, b) => a.ini - b.ini);
     $('#v-agenda').innerHTML = l.length ? `<a class="btn b2" href="api/agenda?ids=${l.map(i => i.id).join(',')}">Pôr no calendário do celular</a><p class="nota">O calendário lembra você 30 minutos antes das atividades e 1 hora antes das festas. Se mudar a agenda, toque de novo.</p>`
       + '<div class="cols">' + dias.filter(d => l.some(i => i.dia === d)).map(d => `<div class="per"><p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => { const c = i.hi !== 'Dia' && l.find(o => o !== i && o.hi !== 'Dia' && o.ini < i.fim && i.ini < o.fim); return item(i, c ? 'Coincide com ' + c.t : ''); }).join('')}</div>`).join('') + '</div>'
-      : '<p class="vazio">Toque no coração do que você não quer perder. Se preferir, entre com o e-mail da Zig e o Guide traz as suas festas.</p><a class="btn b2" href="#ingresso">Ir para Meu ingresso</a>';
+      : '<p class="vazio">Toque no coração do que você não quer perder. Se preferir, entre com o e-mail da Zig e o Guide traz as suas festas.</p>' + (perfil.nome ? '<a class="btn b2" href="#programacao">Ver a programação</a>' : '<button class="btn b2" id="bedita">Entrar com o e-mail da Zig</button>');
   }
 }
 
@@ -180,6 +181,17 @@ const API = async (acao, d = {}) => {
 };
 let apiOn = null, cfg = ler('maravilha-aulas', null), inter = ler('maravilha-inter', {}), eEmail = '', motivo = '';
 const er = t => $('#eerro').textContent = t;
+const DOM = { gmail: ['gmial', 'gmai', 'gamil', 'gmal', 'gnail', 'gmaill', 'gmil', 'gimail', 'gemail', 'gmsil'], hotmail: ['hotmal', 'hotmial', 'hotmai', 'hotmil', 'hotamil', 'hormail', 'hotnail', 'hotmaill'], outlook: ['outlok', 'outllok', 'otlook', 'outloo', 'outloock'], yahoo: ['yaho', 'yahooo', 'yhoo', 'yahho'], icloud: ['iclod', 'icoud', 'icloude', 'iclould'] };
+function corrige(e) { // nome@gmial.con vira nome@gmail.com; devolve '' se não houver o que sugerir
+  const [u, d] = e.split('@'); if (!d) return ''; let [n, ...t] = d.split('.'); let fim = t.join('.');
+  for (const [certo, er] of Object.entries(DOM)) if (er.includes(n)) n = certo;
+  fim = ({ con: 'com', comm: 'com', cmo: 'com', coom: 'com', 'com.be': 'com.br', 'com.bt': 'com.br', 'con.br': 'com.br', 'combr': 'com.br', 'com.brr': 'com.br' })[fim] || (DOM[n] && ({ cm: 'com', co: 'com', om: 'com' })[fim]) || fim;
+  if (n === 'gmail' && fim !== 'com') fim = 'com';
+  const s = u + '@' + n + '.' + fim; return s !== e ? s : '';
+}
+let pend = null; // o que a pessoa queria fazer antes de entrar: continua sozinho depois do login
+const depoisDeEntrar = () => { const x = pend; pend = null; if (!x) return; const i = porId[x.id]; if (!i) return;
+  setTimeout(() => { if (x.tipo === 'insc') abreInscricao(x.id); else { const b = document.createElement('button'); b.textContent = ''; queroAula(x.id, true, b); } }, 350); };
 function passo(k, foco) { ['e1', 'e2', 'fentra'].forEach(x => $('#' + x).hidden = x !== k); er(''); $('#etit').textContent = k === 'fentra' ? (perfil.nome ? 'Seus dados' : 'Boas-vindas') : 'Entre no Guide'; if (foco) setTimeout(() => $(foco).focus(), 60); }
 function abreEntrada(texto) {
   ras = { pac: [...perfil.pac], av: [...perfil.av] }; $('#enome').value = perfil.zig ? '' : perfil.nome; $('#email').value = perfil.email || eEmail;
@@ -187,7 +199,7 @@ function abreEntrada(texto) {
   pintaE(); passo(perfil.nome && !perfil.zig && !texto ? 'fentra' : 'e1'); if (texto) er(texto);
   $('#entrada').showModal(); $('#entrada').scrollTop = 0; $('#etit').focus({ preventScroll: true });
 }
-function fechaEntrada() { $('#entrada').close(); if (!perfil.nome) { perfil.pulou = true; gravar('maravilha-perfil', perfil); } }
+function fechaEntrada() { pend = null; $('#entrada').close(); if (!perfil.nome) { perfil.pulou = true; gravar('maravilha-perfil', perfil); } }
 $$('[data-pula]').forEach(b => b.onclick = fechaEntrada); $('#entrada').addEventListener('cancel', e => { e.preventDefault(); fechaEntrada(); });
 $('#emanual').onclick = () => passo('fentra', '#enome'); $('#evolta').onclick = () => passo('e1', '#email'); $('#etroca').onclick = () => passo('e1', '#email');
 const espera = (b, t) => { b.disabled = true; b.dataset.t = b.dataset.t || b.textContent; b.textContent = t; }, solta = b => { b.disabled = false; b.textContent = b.dataset.t; };
@@ -196,8 +208,9 @@ function reenvio() { const b = $('#ereenv'); let s = 60; b.disabled = true; clea
 async function pedeCodigo() {
   const email = $('#email').value.trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { er('Confira o e-mail. Ele precisa ter @ e um domínio, como nome@gmail.com.'); $('#email').focus(); return; }
+  const sug = corrige(email); if (sug && $('#email').dataset.visto !== email) { $('#email').dataset.visto = email; $('#eerro').innerHTML = `Você quis dizer <button type="button" class="lk" id="esug">${esc(sug)}</button>? Se o seu e-mail estiver certo, toque em Entrar de novo.`; return; }
   const b = $('#e1ok'); espera(b, 'Entrando…'); const j = await API('direto', { email }); solta(b);
-  if (j.perfil) { aplicaZig(j.perfil, email, j.token); $('#entrada').close(); mostra(true); sincroniza(true); toast(`Olá, ${perfil.nome.split(' ')[0] || 'boas-vindas'}! Suas festas estão na agenda`); return; }
+  if (j.perfil) { aplicaZig(j.perfil, email, j.token); $('#entrada').close(); mostra(pend ? false : true); sincroniza(true); toast(`Olá, ${perfil.nome.split(' ')[0] || 'boas-vindas'}! Suas festas estão na agenda`); depoisDeEntrar(); return; }
   const msg = { 'sem-ingresso': 'Não encontramos ingresso para este e-mail. Use o e-mail da sua conta na Zig, o mesmo da compra ou o que recebeu o ingresso.', tentativas: 'Muitas tentativas com este e-mail. Tente de novo mais tarde.', email: 'Confira o e-mail digitado.', rede: 'Sem internet. Tente de novo quando tiver sinal.' };
   if (j.erro === 'acao') { // script ainda na versão antiga: segue pelo código por e-mail
     const k = await API('codigo', { email }); if (k.erro) return er('Não conseguimos entrar agora. Tente de novo em instantes ou entre sem e-mail.');
@@ -215,8 +228,8 @@ $('#e2').onsubmit = async e => {
   const msg = { codigo: `Código incorreto.${j.restam ? ` Restam ${j.restam} tentativas.` : ''}`, expirou: 'Esse código venceu ou não é deste e-mail. Toque em Reenviar código.', tentativas: 'Muitas tentativas. Peça um novo código.',
     'sem-ingresso': 'Não encontramos ingresso para este e-mail. Use o e-mail da sua conta na Zig.', rede: 'Sem internet. Tente de novo quando tiver sinal.' };
   if (!j.perfil) return er(msg[j.erro] || 'Não deu certo agora. Tente de novo em instantes.');
-  aplicaZig(j.perfil, eEmail, j.token); $('#entrada').close(); mostra(true); sincroniza(true);
-  toast(`Olá, ${perfil.nome.split(' ')[0] || 'boas-vindas'}! Suas festas estão na agenda`);
+  aplicaZig(j.perfil, eEmail, j.token); $('#entrada').close(); mostra(pend ? false : true); sincroniza(true);
+  toast(`Olá, ${perfil.nome.split(' ')[0] || 'boas-vindas'}! Suas festas estão na agenda`); depoisDeEntrar();
 };
 function aplicaZig(p, email, token) {
   const ing = (p.ingressos || []).filter(x => x.pacote || x.festa != null || x.outro), meus = ing.filter(x => !x.para), bs = meus.length ? meus : ing;
@@ -272,7 +285,7 @@ function acaoAtv(i) {
   return apiOn === false ? '' : `<button class="btn b2 atv" data-aula="${i.id}" data-quer="1">Quero participar</button>`;
 }
 async function queroAula(id, quer, b) {
-  if (!perfil.token) { abreEntrada('Para pedir vaga nas aulas, entre com o e-mail da sua conta na Zig.'); return; }
+  if (!perfil.token) { pend = { tipo: 'aula', id }; abreEntrada(`Entre com o e-mail da sua conta na Zig e o pedido de vaga em ${porId[id]?.t || 'aula'} segue sozinho.`); return; }
   if (!quer && !b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Toque de novo para liberar a vaga'; return; }
   espera(b, quer ? 'Enviando…' : 'Liberando…');
   const j = await API('interesse', { token: perfil.token, atividade: id, quer });
@@ -302,7 +315,7 @@ function campo(c, k, n, R) {
   return `<div class="q"${se}><label for="${id}">${lab}</label>${dica}${ent}</div>`;
 }
 function abreInscricao(id) {
-  if (!perfil.token) { abreEntrada('Para se inscrever, entre com o e-mail da sua conta na Zig.'); return; }
+  if (!perfil.token) { pend = { tipo: 'insc', id }; abreEntrada('Entre com o e-mail da sua conta na Zig e o formulário de inscrição abre em seguida.'); return; }
   const F = FORMS[formDe(id)]; if (!F) return; insc = { id, F }; const R = respostas[id] = respostas[id] || {};
   $('#itit').textContent = F.nome; $('#iresumo').textContent = F.resumo; $('#ierro').textContent = '';
   $('#icampos').innerHTML = F.secoes.map((s, k) => `<section class="isec"><h2>${esc(s.t)}</h2>${s.d ? `<p class="sec">${esc(s.d)}</p>` : ''}${s.c.map((c, n) => campo(c, k, n, R)).join('')}</section>`).join('');
@@ -336,7 +349,7 @@ $('#finsc').onsubmit = async e => {
     if (obrig(rot) && !v) { box.classList.add('falta'); falta = falta || box; return; }
     pares.push([limpaR(rot), tipo === 'data' && v ? v.split('-').reverse().join('/') : v]);
   }));
-  if (falta) { $('#ierro').textContent = 'Faltam respostas obrigatórias. Os campos em vermelho precisam ser preenchidos.'; falta.scrollIntoView({ behavior: 'smooth', block: 'center' }); falta.querySelector('input,textarea')?.focus({ preventScroll: true }); return; }
+  if (falta) { const nf = $$('#icampos .falta').length; $('#ierro').textContent = nf === 1 ? 'Falta 1 resposta obrigatória, marcada em vermelho.' : `Faltam ${nf} respostas obrigatórias, marcadas em vermelho. Levamos você até a primeira.`; falta.scrollIntoView({ behavior: 'smooth', block: 'center' }); falta.querySelector('input,textarea')?.focus({ preventScroll: true }); return; }
   pares.push(['Data do aceite', new Date().toLocaleString('pt-BR', { timeZone: 'America/Fortaleza' })]);
   const b = $('#iok'); espera(b, 'Enviando…'); const j = await API('inscricao', { token: perfil.token, atividade: insc.id, respostas: pares }); solta(b);
   if (j.interesses) {
@@ -419,7 +432,8 @@ function mostra(rolar) {
 const troca = () => document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(() => mostra(true)) : mostra(true);
 const vai = h => location.hash === '#' + h ? mostra(true) : location.hash = h;
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[href^="#"]'); if (a && a.hash === location.hash) { mostra(true); return; }
+  const a = e.target.closest('a[href^="#"]'); if (a && a.classList.contains('volta') && passos > 0) { e.preventDefault(); history.back(); return; }
+  if (a && a.hash === location.hash) { mostra(true); return; }
   const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
   if (s.fav) {
     const on = !favs.has(s.fav); on ? favs.add(s.fav) : favs.delete(s.fav); gravar('maravilha-favs', [...favs]); toast(on ? 'Salvo na sua agenda' : 'Tirado da sua agenda');
@@ -437,6 +451,8 @@ document.addEventListener('click', e => {
   if (b.id === 'bedita') abreEntrada(perfil.zig ? 'Entre de novo com o e-mail da sua conta na Zig.' : '');
   if (b.id === 'bzigin') abreEntrada('Use o e-mail da sua conta na Zig.');
   if (s.aula) queroAula(s.aula, s.quer === '1', b);
+  if (b.id === 'esug') { $('#email').value = b.textContent; er(''); pedeCodigo(); }
+  if (b.id === 'blimpa') { busca = $('#busca').value = ''; telaProg(); $('#busca').focus(); }
   if (s.insc) abreInscricao(s.insc);
   if (b.id === 'bsai') { if (b.dataset.ok) sair(); else { b.dataset.ok = 1; b.textContent = 'Toque de novo para apagar nome, ingressos e agenda'; } }
   if (s.ass) { assunto = s.ass; guardaSac(); pintaAss(); $('#serro').textContent = ''; }
@@ -450,7 +466,7 @@ function mudaDia(d) { dia = d; busca = $('#busca').value = ''; telaProg(); const
 }
 $('#busca').addEventListener('input', e => { busca = e.target.value; $$('[data-dia]').forEach(b => b.setAttribute('aria-pressed', !busca && b.dataset.dia === dia)); lista(); });
 $('#busca').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-addEventListener('hashchange', troca); mostra(); if (!perfil.nome && !perfil.pulou) abreEntrada(); badge(); buscaAvisos(); buscaClima(); sincroniza(true);
+let passos = 0; addEventListener('hashchange', () => { passos++; troca(); }); mostra(); if (!perfil.nome && !perfil.pulou) abreEntrada(); badge(); buscaAvisos(); buscaClima(); sincroniza(true);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (vista === 'hoje' || vista === 'programacao') TELA[vista](); buscaAvisos(); buscaClima(); sincroniza(); } });
 addEventListener('online', () => { buscaAvisos(); buscaClima(); });
 setInterval(() => { if (document.hidden) return; if (vista === 'hoje') telaHoje(); }, 6e4); setInterval(() => { if (!document.hidden) { buscaAvisos(); buscaClima(); } }, 3e5);
