@@ -27,7 +27,9 @@ const rota = k => `https://www.google.com/maps/dir/?api=1&destination=${LUGARES[
 const PACOTES = { 'Maravilha Experience': [0, 1, 2, 3, 4], 'GoKite by Duotone': [0, 1, 2, 3, 4], 'Pacote Mar': [0, 2, 4], 'Pacote Vento': [1, 3, 4], 'Ingresso avulso': [] };
 const ASSUNTOS = ['Ingresso', 'Pulseira', 'Transporte', 'Esporte e wellness', 'Achados e perdidos', 'Acessibilidade', 'Outro assunto'];
 const MALA = [['Documento com foto', 'Confira antes de sair, todos os dias.'], ['Ingresso aberto na Zig', 'Deixe a sua conta conectada no celular.'], ['Ida e volta combinadas', 'O movimento para o litoral aumenta no fim do ano.'], ['Protetor, óculos e chapéu', 'A semana é de sol forte.'], ['Garrafa de água', 'Sol, esporte e cinco festas pedem hidratação.'], ['Roupas leves e chinelo', 'A Taíba continua sendo praia quando a pista começa.'], ['Equipamento de esporte', 'Se for usar o seu. O evento não se responsabiliza por danos ou perdas.']];
+const PASSE = 'Maravilha Experience, GoKite by Duotone, Pacote Vento e Pacote Mar';
 const FAQ = [
+  ['Quem pode fazer as atividades de esporte e wellness?', 'Quem tem um dos pacotes: ' + PASSE + '. Ingresso avulso de festa não dá acesso às atividades. As inscrições da Maravilha Run Club e da LIS Experience também são só para quem tem passaporte.'],
   ['Como chego à Taíba?', 'A Taíba fica a cerca de 75 km do aeroporto de Fortaleza, entre 1h15 e 1h30 de carro. Dá para ir de carro próprio, alugado ou transfer contratado. O trajeto até a Taíba não está incluído nos ingressos.'],
   ['Preciso de carro durante a semana?', 'Não precisa. De 27 a 31/12, as vans do Maravilha passam de hora em hora pelos pontos da Taíba, de dia das 8h às 18h e à noite nos horários de cada festa. O transfer é comprado na Zig e vale para todos os dias. Aplicativos de transporte podem não ter carros na vila, e o concierge indica táxi, buggy e quadriciclo.'],
   ['Quais festas têm open bar?', 'Alma Brasileira (28/12), Brisa (29/12) e Réveillon Maravilha (31/12) têm open bar premium. No Luau Uaradei (27/12) e no Samba & Mar (30/12) o bar tem consumo à parte.'],
@@ -58,13 +60,17 @@ document.addEventListener('toggle', e => { const k = e.target.dataset?.ab; if (k
 const ab = k => `data-ab="${k}"${abertos.has(k) ? ' open' : ''}`;
 const seta = '<svg class="seta" aria-hidden="true"><use href="#i-seta"/></svg>';
 const CAP = { agendada: 'Agendada', espera: 'Na espera', aguardando: 'Aguardando' };
+const logado = () => !!(perfil.token && perfil.zig); // salvar e inscrever só com o e-mail da Zig
+const passaporte = () => logado() && (perfil.ing || []).some(x => x.pacote && !x.para); // pacote no próprio nome
 const fav = i => {
   const t = tipoAtv(i), aberto = t && agora() < i.fim && apiOn !== false, s = inter[i.id], sit = s && SIT[s.situacao];
   if (false) return `<button class="fav ab ${sit ? s.situacao : 'livre'}" data-aula="${i.id}" data-quer="${sit ? 0 : 1}" aria-pressed="${!!sit}" aria-label="${sit ? sitTxt(s) + ' em ' + esc(i.t) + '. Tocar duas vezes libera a vaga' : 'Pedir vaga em ' + esc(i.t)}">${ic('cor')}<span>${sit ? CAP[s.situacao] + (s.fila && s.situacao !== 'agendada' ? ' ' + s.fila + 'º' : '') : 'Pedir vaga'}</span></button>`;
   if (aberto && t === 'formulario') { const f = cfg?.[i.id]?.form;
     if (sit) return `<span class="fav ab agendada" aria-label="Inscrição enviada">${ic('cor')}<span>Inscrito</span></span>`;
     if (f) return `<a class="fav ab livre" href="${esc(f)}" target="_blank" rel="noopener">Inscrever</a>`;
+    if (!passaporte()) return `<span class="fav ab exc" title="Inscrição só para quem tem passaporte">Só passaporte</span>`;
     if (formDe(i.id)) return `<button class="fav ab livre" data-insc="${i.id}" aria-label="Fazer inscrição em ${esc(i.t)}">Inscrever</button>`; }
+  if (!logado() || (!i.atos && !passaporte())) return ''; // atividades: só passaporte; noites: quem entrou com o e-mail
   const on = favs.has(i.id); return `<button class="fav cap" data-fav="${i.id}" aria-pressed="${on}" aria-label="${on ? 'Tirar ' + esc(i.t) + ' da agenda' : 'Salvar ' + esc(i.t) + ' na agenda'}">${ic('cor')}<small>${on ? 'Na agenda' : 'Salvar'}</small></button>`;
 };
 const duracao = i => { if (i.hi === 'Dia') return ''; const m = Math.round((i.fim - i.ini) / 6e4); return m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? String(m % 60).padStart(2, '0') : ''); };
@@ -100,7 +106,7 @@ function telaHoje() {
   const ja = todos.filter(i => i !== noite && (i.hi === 'Dia' ? i.dia.data === h && n < i.fim : n >= i.ini && n < i.fim)), prox = todos.filter(i => i.ini > n).sort((x, y) => x.ini - y.ini);
   $('#agora').innerHTML = ja.length ? `<div class="bl"><h2>${ja.every(i => i.hi === 'Dia') ? 'Hoje na Taíba' : 'Agora'}</h2>${ja.map(i => item(i)).join('')}</div>` : '';
   $('#tprox').textContent = !prox.length ? 'A semana acabou' : n < dias[0].itens[0].ini ? 'Os primeiros momentos' : 'A seguir';
-  const meusProx = prox.filter(i => favs.has(i.id) && !i.atos).slice(0, 3);
+  const meusProx = logado() ? prox.filter(i => favs.has(i.id) && !i.atos).slice(0, 3) : [];
   $('#meus').innerHTML = meusProx.length ? `<div class="bl"><h2>Na sua agenda</h2>${meusProx.map(i => item(i, '', rotulo(i.dia.data))).join('')}<a class="lk" href="#agenda">Ver minha agenda</a></div>` : '';
   $('#prox').innerHTML = prox.filter(i => !meusProx.includes(i)).slice(0, 3).map(i => item(i, '', rotulo(i.dia.data))).join('');
   const kf = festas.findIndex(f => n < f.fim); if (kf > 0 && !telaHoje.rolou) { telaHoje.rolou = 1; requestAnimationFrame(() => { const t = $('#trilho'); t.scrollLeft = t.children[kf].offsetLeft - t.children[0].offsetLeft; }); }
@@ -145,11 +151,12 @@ $('#trilho').addEventListener('keydown', e => { const k = { ArrowRight: 1, Arrow
 /* Como funciona e boas práticas */
 const REGRAS = {
   vaga: ['Como montar a sua agenda', 'As aulas não têm agendamento: vale a ordem de chegada', [
-    'Toque no coração para <b>Salvar</b> uma atividade ou noite na sua agenda. É a sua lista de desejos: salve quantas quiser.',
+    '<b>As atividades de esporte e wellness são exclusivas para os pacotes ' + PASSE + '.</b> Quem tem só ingresso avulso de festa não tem acesso às atividades.',
+    'Entre com o e-mail da sua conta na Zig e toque no coração para <b>Salvar</b> uma atividade ou noite na sua agenda. É a sua lista de desejos: salve quantas quiser. Sem entrar com o e-mail, não dá para salvar.',
     'Salvar na agenda não reserva vaga. As aulas não têm agendamento pelo Guide, e a entrada é por ordem de chegada no local.',
     'As aulas marcadas com <span class="lot">Sujeito a lotação, chegue antes</span> têm espaço limitado e podem encher. Chegue 10 minutos antes.',
     'Na Minha agenda, você pode pôr tudo no calendário do celular, que avisa 30 minutos antes das atividades e 1 hora antes das festas.',
-    'A Maravilha Run Club e a LIS Experience têm inscrição própria: toque em <b>Inscrever</b> e preencha o formulário no Guide.']],
+    'A Maravilha Run Club e a LIS Experience têm inscrição própria, só para quem tem passaporte: entre com o e-mail da Zig, toque em <b>Inscrever</b> e preencha o formulário no Guide.']],
   esporte: ['Boas práticas no esporte', 'Chegue 10 minutos antes e use protetor', [
     'Chegue 10 minutos antes. As vagas são por ordem de chegada, e as aulas com lotação podem encher.',
     'Protetor solar em todas as atividades, mesmo cedo ou com tempo nublado. Boné ou viseira e óculos escuros ajudam.',
@@ -171,7 +178,7 @@ const REGRAS = {
 const regra = k => { const [t, sub, l] = REGRAS[k]; return `<details class="ln regra" ${ab('r-' + k)}><summary><span>${t}<small>${sub}</small></span>${seta}</summary><div class="dentro"><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>${k === 'festa' ? '<a class="lk" href="#vans">Ver as vans</a>' : ''}</div></details>`; };
 const bloco = k => { const [t, sub, l] = REGRAS[k]; return `<section class="cb"><h2>${t}</h2><p class="cb-sub">${sub}</p><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>${k === 'festa' ? '<a class="lk" href="#vans">Ver as vans</a>' : ''}</section>`; };
 const comece = () => `<div class="cb-topo"><p>A semana tem aulas de esporte e wellness todas as manhãs e uma festa por noite. Aqui está o que você precisa saber antes de montar a sua agenda.</p>
-  <div class="cb-ex"><div><span class="fav cap" aria-hidden="true">${ic('cor')}<small>Salvar</small></span><p>Salva a atividade ou a noite na sua agenda. Não reserva vaga.</p></div><div><span class="lot">Sujeito a lotação, chegue antes</span><p>Aula com espaço limitado, por ordem de chegada.</p></div><div><span class="fav ab livre">Inscrever</span><p>Run Club e LIS. Abre o formulário de inscrição.</p></div></div></div>
+  <div class="cb-ex"><div><span class="fav cap" aria-hidden="true">${ic('cor')}<small>Salvar</small></span><p>Salva a atividade ou a noite na sua agenda. Precisa entrar com o e-mail da Zig. Não reserva vaga.</p></div><div><span class="lot">Sujeito a lotação, chegue antes</span><p>Aula com espaço limitado, por ordem de chegada.</p></div><div><span class="fav ab livre">Inscrever</span><p>Run Club e LIS, só para quem tem passaporte. Abre o formulário de inscrição.</p></div></div></div>
   ${bloco('vaga')}${bloco('esporte')}${bloco('festa')}<div class="cb-fim"><a class="btn" href="#programacao">Ver a programação do dia</a><a class="btn b2" href="#festas">Ver as noites</a></div>`;
 
 /* Mapa de verdade: Leaflet + base OpenStreetMap, carregados só quando alguém abre um mapa */
@@ -234,17 +241,19 @@ function telaProg() {
   $('#dias').hidden = vis !== 'dias';
   if (vis === 'dias') {
     $('#dias').innerHTML = dias.map(d => `<button data-dia="${d.data}" aria-label="${d.semana}, ${dm(d.data)}" aria-pressed="${d.data === dia && !busca}">${d.semana.slice(0, 3)}<span>${d.data.slice(8)}</span></button>`).join('');
-    $('#filt').innerHTML = FILT.map(([k, n]) => `<button data-filt="${k}" aria-pressed="${k === filtro}">${n}</button>`).join(''); lista();
+    $('#filt').innerHTML = FILT.map(([k, n]) => `<button data-filt="${k}" aria-pressed="${k === filtro}">${n}</button>`).join('');
+    $('#aviso-prog').innerHTML = `<p><b>Esporte e wellness são exclusivos para os pacotes</b> ${PASSE}. Ingresso avulso de festa não dá acesso às atividades.</p>${!logado() ? '<p>Para salvar atividades na sua agenda, <button class="lk" id="bedita">entre com o e-mail da Zig</button>.</p>' : !passaporte() ? '<p>Pelos ingressos no seu e-mail, as atividades de esporte e wellness não estão incluídas.</p>' : ''}`; lista();
   } else if (vis === 'festas') {
     const n = agora(), meu = minhasFestas();
     if (!telaProg.abriu) { telaProg.abriu = 1; const p = festas.find(f => n < f.fim); if (PC.matches) festas.forEach(f => abertos.add('f-' + f.id)); else if (p) abertos.add('f-' + p.id); }
     $('#v-festas').innerHTML = `<div class="legenda">${regra('festa')}</div>` + festas.map((f, k) => `<div class="festa" id="f${k}"><details ${ab('f-' + f.id)}><summary><span class="tag"><span>${dm(f.dia.data)}</span><span>${f.dia.semana}</span></span><span class="k">${esc(f.t)}</span><span class="sec">${f.hi} ${esc(f.ate)}${meu.includes(k) ? ', você tem ingresso' : ''}</span></summary><div class="dentro"><p>${DESC[k]} ${esc(f.bar)}.</p><ul class="atos">${f.atos.map(a => `<li class="${n >= a.ini && n < a.fim ? 'on' : ''}"><span>${a.h}</span>${esc(a.n)}</li>`).join('')}</ul><p class="sec">Vans do Maravilha: ${VANS[k]}, de hora em hora nos pontos.</p><a class="lk" href="${rota('arena')}" target="_blank" rel="noopener">Abrir rota para a arena</a></div></details>${fav(f)}</div>`).join('')
       + '<div class="bl"><h2>Secret Sunset</h2><p class="sec">Um pôr do sol em um cenário secreto da Taíba, incluído em todos os pacotes. Data, horário e local saem em Avisos, mais perto da hora.</p></div>';
   } else {
+    if (!logado()) { $('#v-agenda').innerHTML = '<p class="vazio">Para montar a sua agenda, entre com o e-mail da sua conta na Zig. O Guide traz as suas festas e guarda o que você salvar.</p><button class="btn b2" id="bedita">Entrar com o e-mail da Zig</button>'; return; }
     const l = [...favs].map(x => porId[x]).filter(Boolean).sort((a, b) => a.ini - b.ini);
     $('#v-agenda').innerHTML = l.length ? `<a class="btn b2" href="api/agenda?ids=${l.map(i => i.id).join(',')}">Pôr no calendário do celular</a><p class="nota">O calendário lembra você 30 minutos antes das atividades e 1 hora antes das festas. Se mudar a agenda, toque de novo.</p>`
       + '<div class="cols">' + dias.filter(d => l.some(i => i.dia === d)).map(d => `<div class="per"><p class="subt">${d.semana}, ${dm(d.data)}</p>${l.filter(i => i.dia === d).map(i => { const c = i.hi !== 'Dia' && l.find(o => o !== i && o.hi !== 'Dia' && o.ini < i.fim && i.ini < o.fim); return item(i, c ? 'Coincide com ' + c.t : ''); }).join('')}</div>`).join('') + '</div>'
-      : '<p class="vazio">Toque no coração do que você não quer perder. Se preferir, entre com o e-mail da Zig e o Guide traz as suas festas.</p>' + (perfil.nome ? '<a class="btn b2" href="#programacao">Ver a programação</a>' : '<button class="btn b2" id="bedita">Entrar com o e-mail da Zig</button>');
+      : '<p class="vazio">Toque no coração do que você não quer perder.</p><a class="btn b2" href="#programacao">Ver a programação</a>';
   }
 }
 
@@ -289,7 +298,7 @@ function abreEntrada(texto) {
 }
 function fechaEntrada() { pend = null; $('#entrada').close(); if (!perfil.nome) { perfil.pulou = true; gravar('maravilha-perfil', perfil); } }
 $$('[data-pula]').forEach(b => b.onclick = fechaEntrada); $('#entrada').addEventListener('cancel', e => { e.preventDefault(); fechaEntrada(); });
-$('#emanual').onclick = () => passo('fentra', '#enome'); $('#evolta').onclick = () => passo('e1', '#email'); $('#etroca').onclick = () => passo('e1', '#email');
+$('#evolta').onclick = () => passo('e1', '#email'); $('#etroca').onclick = () => passo('e1', '#email');
 const espera = (b, t) => { b.disabled = true; b.dataset.t = b.dataset.t || b.textContent; b.textContent = t; }, solta = b => { b.disabled = false; b.textContent = b.dataset.t; };
 let tReenv;
 function reenvio() { const b = $('#ereenv'); let s = 60; b.disabled = true; clearInterval(tReenv); const p = () => { b.textContent = s > 0 ? `Reenviar código em ${s}s` : 'Reenviar código'; if (s-- <= 0) { b.disabled = false; clearInterval(tReenv); } }; p(); tReenv = setInterval(p, 1000); }
@@ -304,7 +313,7 @@ async function pedeCodigo() {
     const k = await API('codigo', { email }); if (k.erro) return er('Não conseguimos entrar agora. Tente de novo em instantes ou entre sem e-mail.');
     eEmail = email; $('#emostra').textContent = email; $('#ecod').value = ''; passo('e2', '#ecod'); reenvio(); return;
   }
-  if (j.erro === 'desligado') { passo('fentra', '#enome'); er('A entrada por e-mail não está disponível agora. Por enquanto, entre sem e-mail.'); return; }
+  if (j.erro === 'desligado') { er('A entrada por e-mail não está disponível agora. Tente de novo em alguns minutos ou toque em Ver o Guide sem entrar.'); return; }
   er(msg[j.erro] || 'Não conseguimos entrar agora. Tente de novo em instantes ou entre sem e-mail.');
 }
 $('#e1').onsubmit = e => { e.preventDefault(); pedeCodigo(); };
@@ -406,6 +415,7 @@ function campo(c, k, n, R) {
 }
 function abreInscricao(id) {
   if (!perfil.token) { pend = { tipo: 'insc', id }; abreEntrada('Entre com o e-mail da sua conta na Zig e o formulário de inscrição abre em seguida.'); return; }
+  if (!passaporte()) { toast('A inscrição é só para quem tem passaporte: ' + PASSE + '.'); return; }
   const F = FORMS[formDe(id)]; if (!F) return; insc = { id, F }; const R = respostas[id] = respostas[id] || {};
   $('#itit').textContent = F.nome; $('#iresumo').textContent = F.resumo; $('#ierro').textContent = '';
   $('#icampos').innerHTML = F.secoes.map((s, k) => `<section class="isec"><h2>${esc(s.t)}</h2>${s.d ? `<p class="sec">${esc(s.d)}</p>` : ''}${s.c.map((c, n) => campo(c, k, n, R)).join('')}</section>`).join('');
@@ -446,6 +456,7 @@ $('#finsc').onsubmit = async e => {
     inter = j.interesses; gravar('maravilha-inter', inter); favs.add(insc.id); gravar('maravilha-favs', [...favs]);
     delete respostas[insc.id]; $('#ierro').textContent = ''; $('#insc').close(); const s = inter[insc.id]; toast('Inscrição enviada' + (s ? `: ${sitTxt(s).toLowerCase()}` : '')); TELA[vista]?.(); return;
   }
+  if (j.erro === 'passaporte') { $('#ierro').textContent = 'A inscrição é só para quem tem passaporte (' + PASSE + ') no próprio nome. Se você tem um pacote em outro e-mail, entre com ele.'; return; }
   if (j.erro === 'sessao') { delete perfil.token; gravar('maravilha-perfil', perfil); $('#insc').close(); abreEntrada('Sua sessão venceu. Entre de novo e as suas respostas continuam aqui.'); return; }
   $('#ierro').textContent = j.erro === 'rede' ? 'Sem internet. Suas respostas continuam aqui; tente de novo com sinal.' : 'Não conseguimos enviar agora. Suas respostas continuam aqui; tente de novo em instantes.';
 };
@@ -525,6 +536,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (a && a.classList.contains('volta') && passos > 0) { e.preventDefault(); history.back(); return; }
   if (a && a.hash === location.hash) { mostra(true); return; }
   const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
+  if (s.fav && !logado()) { abreEntrada('Para salvar na sua agenda, entre com o e-mail da sua conta na Zig.'); return; }
   if (s.fav) {
     const on = !favs.has(s.fav); on ? favs.add(s.fav) : favs.delete(s.fav); gravar('maravilha-favs', [...favs]); toast(on ? 'Salvo na sua agenda' : 'Tirado da sua agenda');
     if (vista === 'programacao' && vis === 'agenda') telaProg(); else $$(`[data-fav="${s.fav}"]`).forEach(x => { x.setAttribute('aria-pressed', on); const c = x.querySelector('small'); if (c) c.textContent = on ? 'Na agenda' : 'Salvar'; });

@@ -248,3 +248,7 @@ p.lot::before,.cb-ex span.lot::before{content:"";display:inline-block;width:6px;
 .pv-it b{display:block;font-weight:500}.pv-it small{display:block;font-size:13.5px;line-height:1.45;color:var(--petr2);margin:2px 0 4px}.pv-it .lk{font-size:14px}
 #vans .btn{max-width:420px}
 @media(min-width:900px){.van .van-img{float:right;width:340px;margin:0 0 24px 40px}.van-hr,.van-rota,.van .lug,.vh,.pv-lista,#vans .dentro{overflow:hidden}#vans>.w>.btn,#vans>.w>button{clear:both}}
+
+.aviso-prog{margin:10px 0 2px;padding:12px 14px;border-left:3px solid var(--acao);background:color-mix(in srgb,var(--acao) 6%,transparent);font-size:14px;line-height:1.5;color:var(--petr);display:grid;gap:4px}
+.aviso-prog .lk{font-size:inherit;display:inline;min-height:0;padding:0;margin:0;vertical-align:baseline}
+.fav.ab.exc{border-style:dotted;color:var(--petr2);border-color:var(--petr2);font-size:12.5px;pointer-events:none}

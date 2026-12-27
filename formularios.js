@@ -59,7 +59,7 @@ window.FORMS = (() => {
   ] };
   const NIVEL = ['Iniciante', 'Intermediário', 'Avançado'];
   return {
-    running: { nome: 'Maravilha Run Club', resumo: '28/12, concentração às 5h30. Percurso Vila Maravilha → Mirante → Ventaya. Horário da largada a confirmar. 50 vagas.', secoes: [cadastro, { t: 'Sobre a sua corrida', c: [
+    running: { nome: 'Maravilha Run Club', resumo: '28/12, concentração às 5h30. Percurso Vila Maravilha → Mirante → Ventaya. Horário da largada a confirmar. 50 vagas. Exclusivo para quem tem passaporte.', secoes: [cadastro, { t: 'Sobre a sua corrida', c: [
       ['op', 'Qual seu nível de experiência com corrida? *', NIVEL],
       ['op', 'Qual distância costuma correr regularmente? *', ['Menos de 3 km', 'De 3 a 5 km', 'De 5 a 10 km', 'Mais de 10 km']],
       ['op', 'Qual seu ritmo médio de corrida (pace)? *', ['Abaixo de 4min30s/km', 'Entre 4min30s e 5min30s/km', 'Entre 5min30s e 6min30s/km', 'Entre 6min30s e 7min30s/km', 'Acima de 7min30s/km', 'Não sei informar']],
@@ -69,7 +69,7 @@ window.FORMS = (() => {
       ['ok', 'Estou ciente de que o percurso apresenta trechos técnicos, areia, subidas e descidas. *'],
       ['ok', 'Concordo em respeitar as orientações dos guias e utilizar os pontos de apoio quando necessário. *']
     ] }, parq, final] },
-    lis: { nome: 'LIS Experience · Yoga nas Dunas', resumo: '30/12, das 5h às 7h, ao nascer do sol. 15 vagas. Acesso restrito a convidados da organização.', secoes: [cadastro, { t: 'Sobre a experiência', c: [
+    lis: { nome: 'LIS Experience · Yoga nas Dunas', resumo: '30/12, das 5h às 7h, ao nascer do sol. 15 vagas. Exclusivo para quem tem passaporte e restrito a convidados da organização.', secoes: [cadastro, { t: 'Sobre a experiência', c: [
       ['sn', 'Você recebeu convite da organização? *'],
       ['op', 'Qual seu nível de experiência com yoga? *', ['Nunca pratiquei', 'Iniciante', 'Intermediário', 'Avançado']],
       ['sn', 'Possui alguma dificuldade de locomoção em areia ou terrenos irregulares? *'],

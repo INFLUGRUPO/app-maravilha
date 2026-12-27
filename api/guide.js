@@ -32,6 +32,11 @@ module.exports = async (req, res) => {
   };
   const tentaReserva = j => RES && (j.erro === 'fora' || j.erro === 'chave' || (acao === 'codigo' && j.erro === 'cota') || (acao === 'entrar' && j.erro === 'expirou') || (['meus', 'interesse', 'inscricao'].includes(acao) && j.erro === 'sessao'));
   try {
+    if (acao === 'inscricao') { // Run Club e LIS: só para quem tem passaporte (pacote no próprio nome)
+      const a = envio.acao; envio.acao = 'meus'; const m = await chama(URL, CHAVE); envio.acao = a;
+      if (m.erro) { res.statusCode = m.erro === 'fora' ? 502 : 200; return res.end(JSON.stringify({ erro: m.erro })); }
+      if (!((m.perfil && m.perfil.ingressos) || []).some(x => x.pacote && !x.para)) return res.end('{"erro":"passaporte"}');
+    }
     let j = await chama(URL, CHAVE);
     let via = 'principal';
     if (tentaReserva(j)) { const r = await chama(RES, CRES); if (!r.erro || j.erro === 'fora' || j.erro === 'chave' || r.erro !== 'fora') { j = r; via = 'reserva'; } }
