@@ -46,10 +46,22 @@ const novos = A.map(([d, a, b, t, cat, local, info, vagas, tipo]) => {
 const fixos = velho.dias.flatMap(d => d.itens.filter(i => i.atos || d.data === '2026-12-26').map(i => (delete i.dia, { ...i, _d: d.data })));
 // Line-up do Luau conforme a aba Programação Festas, sem Rodrigo Sá (Coletivo Missa), confirmado em 25/12
 fixos.forEach(i => { if (i.atos) i.atos.forEach(x => { if (/Lorio/.test(x.n)) x.n = 'Lorio e Cynthia Luz'; }); });
+// Line-up conforme "Logística geral - line up novo" (Morro do Chapéu), recebido em 26/12. O último horário de cada noite é o fim.
+const LINEUP = {
+  '2026-12-27-luau-uaradei': [['20:00', 'Ray Ferreira'], ['21:00', 'Luau do Uaradei com Lorio e Cynthia Luz'], ['23:00', 'Carol Emmerick'], ['00:30', 'DJ A'], ['02:00']],
+  '2026-12-28-alma-brasileira': [['20:00', 'Luisa Viscardi (SP)'], ['22:00', 'Os Garotin (RJ)'], ['00:00', 'DJ A (DF)'], ['02:00']],
+  '2026-12-29-brisa': [['22:00', 'Isa Gaby (CE)'], ['23:00', 'Tato'], ['00:30', 'Aline Rocha'], ['02:00', 'Bhaskar'], ['04:00']],
+  '2026-12-30-samba-mar': [['17:00', 'Ray Ferreira'], ['19:30', 'DJ A'], ['22:00', 'Benzadeus'], ['00:00', 'DJ A'], ['02:00']],
+  '2026-12-31-reveillon-maravilha': [['21:00', 'Banda a confirmar'], ['22:00', 'DJ A'], ['23:30', 'Papatinho'], ['00:30', 'Chicco Aquino'], ['02:00', 'Camila Jun'], ['03:30', 'Isa Gaby b2b Bia Portela (CE)'], ['05:00', 'Marco Hanna (CE)'], ['06:30']]
+};
+fixos.forEach(i => { const L = LINEUP[i.id]; if (!L) return;
+  const mm = s => +s.slice(0, 2) * 60 + +s.slice(3), t0 = mm(L[0][0]), t = s => base(i._d) + (mm(s) < t0 - 360 ? mm(s) + 1440 : mm(s)) * MIN;
+  i.hi = L[0][0]; i.ate = 'até ' + L[L.length - 1][0]; i.ini = t(L[0][0]); i.fim = t(L[L.length - 1][0]);
+  i.atos = L.slice(0, -1).map(([h, n], k) => ({ h, n, ini: t(h), fim: t(L[k + 1][0]) })); });
 const todos = [...fixos, ...novos], datas = [...new Set(todos.map(i => i._d))].sort();
 const dias = datas.map(d => ({ data: d, semana: SEM[new Date(d + 'T12:00:00-03:00').getUTCDay()], itens: todos.filter(i => i._d === d).sort((x, y) => x.ini - y.ini || x.t.localeCompare(y.t)).map(({ _d, _v, _t, ...i }) => i) }));
 const ids = dias.flatMap(d => d.itens.map(i => i.id)); if (new Set(ids).size !== ids.length) throw new Error('id repetido: ' + ids.filter((x, k) => ids.indexOf(x) !== k));
-const D = { atualizado: '2026-12-25', dias };
+const D = { atualizado: '2026-12-26', dias };
 writeFileSync(raiz + 'dados.js', '// Programação pública. Gerado por ferramentas/programacao_oficial.mjs: não editar à mão.\nwindow.MARAVILHA=' + JSON.stringify(D) + ';\n');
 writeFileSync(raiz + 'api/_dados.json', JSON.stringify(D));
 const aulas = [['id (não mude)', 'Dia', 'Hora', 'Atividade', 'Tipo', 'Vagas', 'Fim da lista de espera', 'Link do formulário', 'No app']].concat(
