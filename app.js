@@ -68,6 +68,7 @@ const fav = i => {
   if (aberto && t === 'formulario') { const f = cfg?.[i.id]?.form;
     if (sit) return `<span class="fav ab agendada" aria-label="Inscrição enviada">${ic('cor')}<span>${TARJA[i.id] ? 'Inscrição recebida' : 'Inscrito'}</span></span>`;
     if (f) return `<a class="fav ab livre" href="${esc(f)}" target="_blank" rel="noopener">Inscrever</a>`;
+    if (ENCERRADAS.has(i.id)) return `<span class="fav ab exc">Inscrições encerradas</span>`;
     if (!passaporte()) return `<span class="fav ab exc" title="Inscrição só para quem tem passaporte">Só passaporte</span>`;
     if (formDe(i.id)) return `<button class="fav ab livre" data-insc="${i.id}" aria-label="Fazer inscrição em ${esc(i.t)}">Inscrever</button>`; }
   if (!logado() || (!i.atos && !passaporte())) return ''; // atividades: só passaporte; noites: quem entrou com o e-mail
@@ -371,6 +372,7 @@ const formDe = id => /run-club|running/.test(id) ? 'running' : /lis-experience/.
 const SIT = { agendada: ['Agendada', 'Chegue 10 minutos antes para confirmar a vaga no local.'], espera: ['Lista de espera', 'Você entra se alguém desistir. O agendamento não garante a vaga.'], aguardando: ['Aguardando vaga', 'Vale ir: no dia, quem falta libera lugar, mas a lista de espera vem antes.'] };
 const sitTxt = s => SIT[s.situacao] ? SIT[s.situacao][0] + (s.fila && s.situacao !== 'agendada' ? `, ${s.fila}º da fila` : '') : '';
 const TARJA = { '2026-12-30-lis-experience-yoga-nas-dunas': 'Sujeito a lotação. A inscrição não garante a vaga.' };
+const ENCERRADAS = new Set(['2026-12-28-maravilha-run-club', '2026-12-30-lis-experience-yoga-nas-dunas']); // inscrições fechadas pela produção
 const chip = i => { if (TARJA[i.id] && inter[i.id]) return '<span class="ja">Inscrição recebida</span>, '; const s = inter[i.id]; if (s && SIT[s.situacao] && tipoAtv(i)) return `<span class="ja">${sitTxt(s)}</span>, `; const t = tipoAtv(i); return ''; };
 const pill = i => true ? '' : // o botão ao lado do nome já diz que tem vaga ou inscrição
   inter[i.id] ? '' : (t => t && agora() < i.fim && apiOn !== false ? ` <span class="pv">${t === 'formulario' ? 'Inscrição' : 'Vagas limitadas'}</span>` : '')(tipoAtv(i));
@@ -380,6 +382,7 @@ function acaoAtv(i) {
   if (s && TARJA[i.id]) return `<span class="st"><b>Inscrição recebida</b>. ${TARJA[i.id]}</span>`;
   if (s && SIT[s.situacao]) return `<span class="st"><b>${sitTxt(s)}</b>. ${SIT[s.situacao][1]}</span>${t === 'interesse' ? '<span>Para liberar a vaga, toque duas vezes no botão da aula.</span>' : '<span>Para cancelar a inscrição, fale com a gente em Ajuda.</span>'}`;
   if (t === 'formulario') {
+    if (ENCERRADAS.has(i.id)) return '<span>As inscrições estão encerradas.</span>';
     return cfg?.[i.id]?.form || (formDe(i.id) && apiOn !== false) ? '<span>Inscrição própria. Toque em Inscrever para preencher o formulário.</span>' : '<span>Inscrição pela organização. Fale com a gente em Ajuda.</span>';
   }
   return '';
@@ -417,6 +420,7 @@ function campo(c, k, n, R) {
 }
 function abreInscricao(id) {
   if (!perfil.token) { pend = { tipo: 'insc', id }; abreEntrada('Entre com o e-mail da sua conta na Zig e o formulário de inscrição abre em seguida.'); return; }
+  if (ENCERRADAS.has(id)) { toast('As inscrições desta atividade estão encerradas.'); return; }
   if (!passaporte()) { toast('A inscrição é só para quem tem passaporte: ' + PASSE + '.'); return; }
   const F = FORMS[formDe(id)]; if (!F) return; insc = { id, F }; const R = respostas[id] = respostas[id] || {};
   $('#itit').textContent = F.nome; $('#iresumo').innerHTML = esc(F.resumo) + (TARJA[id] ? `<b class="tarja-f">${TARJA[id]}</b>` : ''); $('#ierro').textContent = '';
@@ -458,6 +462,7 @@ $('#finsc').onsubmit = async e => {
     inter = j.interesses; gravar('maravilha-inter', inter); favs.add(insc.id); gravar('maravilha-favs', [...favs]);
     delete respostas[insc.id]; $('#ierro').textContent = ''; $('#insc').close(); const s = inter[insc.id]; toast(TARJA[insc.id] ? 'Inscrição recebida. ' + TARJA[insc.id] : 'Inscrição enviada' + (s ? `: ${sitTxt(s).toLowerCase()}` : '')); TELA[vista]?.(); return;
   }
+  if (j.erro === 'encerrada') { $('#ierro').textContent = 'As inscrições desta atividade estão encerradas.'; return; }
   if (j.erro === 'passaporte') { $('#ierro').textContent = 'A inscrição é só para quem tem passaporte (' + PASSE + ') no próprio nome. Se você tem um pacote em outro e-mail, entre com ele.'; return; }
   if (j.erro === 'sessao') { delete perfil.token; gravar('maravilha-perfil', perfil); $('#insc').close(); abreEntrada('Sua sessão venceu. Entre de novo e as suas respostas continuam aqui.'); return; }
   $('#ierro').textContent = j.erro === 'rede' ? 'Sem internet. Suas respostas continuam aqui; tente de novo com sinal.' : 'Não conseguimos enviar agora. Suas respostas continuam aqui; tente de novo em instantes.';

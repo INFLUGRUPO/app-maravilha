@@ -32,6 +32,7 @@ module.exports = async (req, res) => {
   };
   const tentaReserva = j => RES && (j.erro === 'fora' || j.erro === 'chave' || (acao === 'codigo' && j.erro === 'cota') || (acao === 'entrar' && j.erro === 'expirou') || (['meus', 'interesse', 'inscricao'].includes(acao) && j.erro === 'sessao'));
   try {
+    if (acao === 'inscricao' && ['2026-12-28-maravilha-run-club', '2026-12-30-lis-experience-yoga-nas-dunas'].includes(envio.atividade)) return res.end('{"erro":"encerrada"}'); // inscrições fechadas pela produção
     if (acao === 'inscricao') { // Run Club e LIS: só para quem tem passaporte (pacote no próprio nome)
       const a = envio.acao; envio.acao = 'meus'; const m = await chama(URL, CHAVE); envio.acao = a;
       if (m.erro) { res.statusCode = m.erro === 'fora' ? 502 : 200; return res.end(JSON.stringify({ erro: m.erro })); }
