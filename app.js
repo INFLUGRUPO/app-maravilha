@@ -66,7 +66,7 @@ const fav = i => {
   const t = tipoAtv(i), aberto = t && agora() < i.fim && apiOn !== false, s = inter[i.id], sit = s && SIT[s.situacao];
   if (false) return `<button class="fav ab ${sit ? s.situacao : 'livre'}" data-aula="${i.id}" data-quer="${sit ? 0 : 1}" aria-pressed="${!!sit}" aria-label="${sit ? sitTxt(s) + ' em ' + esc(i.t) + '. Tocar duas vezes libera a vaga' : 'Pedir vaga em ' + esc(i.t)}">${ic('cor')}<span>${sit ? CAP[s.situacao] + (s.fila && s.situacao !== 'agendada' ? ' ' + s.fila + 'º' : '') : 'Pedir vaga'}</span></button>`;
   if (aberto && t === 'formulario') { const f = cfg?.[i.id]?.form;
-    if (sit) return `<span class="fav ab agendada" aria-label="Inscrição enviada">${ic('cor')}<span>Inscrito</span></span>`;
+    if (sit) return `<span class="fav ab agendada" aria-label="Inscrição enviada">${ic('cor')}<span>${TARJA[i.id] ? 'Inscrição recebida' : 'Inscrito'}</span></span>`;
     if (f) return `<a class="fav ab livre" href="${esc(f)}" target="_blank" rel="noopener">Inscrever</a>`;
     if (!passaporte()) return `<span class="fav ab exc" title="Inscrição só para quem tem passaporte">Só passaporte</span>`;
     if (formDe(i.id)) return `<button class="fav ab livre" data-insc="${i.id}" aria-label="Fazer inscrição em ${esc(i.t)}">Inscrever</button>`; }
@@ -79,7 +79,7 @@ const quem = i => { if (!i.info || i.atos) return ''; const x = i.info.split(' �
 const item = (i, av = '', quando = '') => {
   const n = agora(), ja = n >= i.ini && n < i.fim && i.hi !== 'Dia', dur = /^até/.test(i.ate) ? i.hi + ' ' + i.ate : i.hi === 'Dia' ? 'Dia todo' : i.hi + ' ' + i.ate;
   const sub = [chip(i).replace(/, $/, ''), ja ? '<span class="ja">Agora</span>' : quando, gemeos.has(i.id) ? esc(i.ate) : '', esc(quem(i))].filter(Boolean).join(' · ');
-  return `<div class="it" data-it="${i.id}"${i.lugar ? ` data-lugar="${i.lugar}"` : ''}><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}${duracao(i) ? `<small>${duracao(i)}</small>` : ''}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}<p class="loc">${esc(i.local)}</p>${i.lot && !tipoAtv(i) ? '<p class="lot">Sujeito a lotação, chegue antes</p>' : ''}${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${(x => x ? `<span>${esc(x[0].toUpperCase() + x.slice(1)).replace(/ · /g, '<br>')}</span>` : '')(i.atos ? i.info : (i.info || '').split(' · ').slice(1).join(' · '))}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}${acaoAtv(i)}</div></details>${fav(i)}</div>`;
+  return `<div class="it" data-it="${i.id}"${i.lugar ? ` data-lugar="${i.lugar}"` : ''}><div class="hr">${i.hi === 'Dia' ? 'Dia todo' : i.hi}${duracao(i) ? `<small>${duracao(i)}</small>` : ''}</div><details ${ab(i.id)}><summary><h3>${esc(i.t)}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}<p class="loc">${esc(i.local)}</p>${TARJA[i.id] ? `<p class="lot tarja">${TARJA[i.id]}</p>` : i.lot && !tipoAtv(i) ? '<p class="lot">Sujeito a lotação, chegue antes</p>' : ''}${av ? `<p class="ja">${esc(av)}</p>` : ''}</summary><div class="mais"><span>${esc(dur)}</span>${(x => x ? `<span>${esc(x[0].toUpperCase() + x.slice(1)).replace(/ · /g, '<br>')}</span>` : '')(i.atos ? i.info : (i.info || '').split(' · ').slice(1).join(' · '))}${i.atos ? `<span>${i.atos.map(a => a.h + ' ' + esc(a.n)).join('<br>')}</span>` : ''}${i.lugar ? `<a href="${rota(i.lugar)}" target="_blank" rel="noopener">Abrir rota</a>` : ''}${acaoAtv(i)}</div></details>${fav(i)}</div>`;
 };
 const gemeos = new Set(todos.filter(i => todos.some(o => o !== i && o.dia === i.dia && o.hi === i.hi && o.t === i.t)).map(i => i.id));
 const rotulo = d => { const k = Math.round((base(d) - base(iso(agora()))) / DIA); return k === 0 ? 'Hoje' : k === 1 ? 'Amanhã' : dm(d); };
@@ -370,12 +370,14 @@ const tipoBase = i => cfg ? cfg[i.id]?.tipo || '' : i.atos || i.hi === 'Dia' || 
 const formDe = id => /run-club|running/.test(id) ? 'running' : /lis-experience/.test(id) ? 'lis' : '';
 const SIT = { agendada: ['Agendada', 'Chegue 10 minutos antes para confirmar a vaga no local.'], espera: ['Lista de espera', 'Você entra se alguém desistir. O agendamento não garante a vaga.'], aguardando: ['Aguardando vaga', 'Vale ir: no dia, quem falta libera lugar, mas a lista de espera vem antes.'] };
 const sitTxt = s => SIT[s.situacao] ? SIT[s.situacao][0] + (s.fila && s.situacao !== 'agendada' ? `, ${s.fila}º da fila` : '') : '';
-const chip = i => { const s = inter[i.id]; if (s && SIT[s.situacao] && tipoAtv(i)) return `<span class="ja">${sitTxt(s)}</span>, `; const t = tipoAtv(i); return ''; };
+const TARJA = { '2026-12-30-lis-experience-yoga-nas-dunas': 'Sujeito a lotação. A inscrição não garante a vaga.' };
+const chip = i => { if (TARJA[i.id] && inter[i.id]) return '<span class="ja">Inscrição recebida</span>, '; const s = inter[i.id]; if (s && SIT[s.situacao] && tipoAtv(i)) return `<span class="ja">${sitTxt(s)}</span>, `; const t = tipoAtv(i); return ''; };
 const pill = i => true ? '' : // o botão ao lado do nome já diz que tem vaga ou inscrição
   inter[i.id] ? '' : (t => t && agora() < i.fim && apiOn !== false ? ` <span class="pv">${t === 'formulario' ? 'Inscrição' : 'Vagas limitadas'}</span>` : '')(tipoAtv(i));
 function acaoAtv(i) {
   const t = tipoAtv(i); if (!t || agora() > i.fim) return '';
   const s = inter[i.id];
+  if (s && TARJA[i.id]) return `<span class="st"><b>Inscrição recebida</b>. ${TARJA[i.id]}</span>`;
   if (s && SIT[s.situacao]) return `<span class="st"><b>${sitTxt(s)}</b>. ${SIT[s.situacao][1]}</span>${t === 'interesse' ? '<span>Para liberar a vaga, toque duas vezes no botão da aula.</span>' : '<span>Para cancelar a inscrição, fale com a gente em Ajuda.</span>'}`;
   if (t === 'formulario') {
     return cfg?.[i.id]?.form || (formDe(i.id) && apiOn !== false) ? '<span>Inscrição própria. Toque em Inscrever para preencher o formulário.</span>' : '<span>Inscrição pela organização. Fale com a gente em Ajuda.</span>';
@@ -417,7 +419,7 @@ function abreInscricao(id) {
   if (!perfil.token) { pend = { tipo: 'insc', id }; abreEntrada('Entre com o e-mail da sua conta na Zig e o formulário de inscrição abre em seguida.'); return; }
   if (!passaporte()) { toast('A inscrição é só para quem tem passaporte: ' + PASSE + '.'); return; }
   const F = FORMS[formDe(id)]; if (!F) return; insc = { id, F }; const R = respostas[id] = respostas[id] || {};
-  $('#itit').textContent = F.nome; $('#iresumo').textContent = F.resumo; $('#ierro').textContent = '';
+  $('#itit').textContent = F.nome; $('#iresumo').innerHTML = esc(F.resumo) + (TARJA[id] ? `<b class="tarja-f">${TARJA[id]}</b>` : ''); $('#ierro').textContent = '';
   $('#icampos').innerHTML = F.secoes.map((s, k) => `<section class="isec"><h2>${esc(s.t)}</h2>${s.d ? `<p class="sec">${esc(s.d)}</p>` : ''}${s.c.map((c, n) => campo(c, k, n, R)).join('')}</section>`).join('');
   visiveis(); $('#insc').showModal(); $('#insc').scrollTop = 0; $('#itit').focus({ preventScroll: true });
 }
@@ -454,7 +456,7 @@ $('#finsc').onsubmit = async e => {
   const b = $('#iok'); espera(b, 'Enviando…'); const j = await API('inscricao', { token: perfil.token, atividade: insc.id, respostas: pares }); solta(b);
   if (j.interesses) {
     inter = j.interesses; gravar('maravilha-inter', inter); favs.add(insc.id); gravar('maravilha-favs', [...favs]);
-    delete respostas[insc.id]; $('#ierro').textContent = ''; $('#insc').close(); const s = inter[insc.id]; toast('Inscrição enviada' + (s ? `: ${sitTxt(s).toLowerCase()}` : '')); TELA[vista]?.(); return;
+    delete respostas[insc.id]; $('#ierro').textContent = ''; $('#insc').close(); const s = inter[insc.id]; toast(TARJA[insc.id] ? 'Inscrição recebida. ' + TARJA[insc.id] : 'Inscrição enviada' + (s ? `: ${sitTxt(s).toLowerCase()}` : '')); TELA[vista]?.(); return;
   }
   if (j.erro === 'passaporte') { $('#ierro').textContent = 'A inscrição é só para quem tem passaporte (' + PASSE + ') no próprio nome. Se você tem um pacote em outro e-mail, entre com ele.'; return; }
   if (j.erro === 'sessao') { delete perfil.token; gravar('maravilha-perfil', perfil); $('#insc').close(); abreEntrada('Sua sessão venceu. Entre de novo e as suas respostas continuam aqui.'); return; }

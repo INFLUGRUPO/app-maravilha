@@ -252,3 +252,6 @@ p.lot::before,.cb-ex span.lot::before{content:"";display:inline-block;width:6px;
 .aviso-prog{margin:10px 0 2px;padding:12px 14px;border-left:3px solid var(--acao);background:color-mix(in srgb,var(--acao) 6%,transparent);font-size:14px;line-height:1.5;color:var(--petr);display:grid;gap:4px}
 .aviso-prog .lk{font-size:inherit;display:inline;min-height:0;padding:0;margin:0;vertical-align:baseline}
 .fav.ab.exc{border-style:dotted;color:var(--petr2);border-color:var(--petr2);font-size:12.5px;pointer-events:none}
+
+.lot.tarja{display:block;font-weight:600;background:color-mix(in srgb,var(--acao) 9%,transparent);padding:4px 8px;border-radius:4px;margin-top:5px}.lot.tarja::before{display:none}
+.tarja-f{display:block;margin-top:8px;padding:8px 10px;background:color-mix(in srgb,var(--acao) 9%,transparent);color:var(--acao);border-radius:4px;font-weight:600}
