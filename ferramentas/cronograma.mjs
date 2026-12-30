@@ -37,7 +37,7 @@ const C = [
  ['2026-12-30','05:00','07:00','LIS Experience · Yoga nas Dunas','nascer do sol · ' + J + ' · inscrição só para passaporte','connect','D',1,'2026-12-30-lis-experience-yoga-nas-dunas'],
  ['2026-12-30','10:30','11:30','Power Fight + Defesa pessoal feminina','com Vinicius e Ramana','move','V',1],
  ['2026-12-30','12:45','14:00','Aulas de surf',SURF,'ocean','V',1],
- ['2026-12-30','13:00','17:00','Duotone Demo Day','equipe Duotone','ocean','V',1],
+ ['2026-12-30','13:00','17:00','Duotone Demo Day · cancelado','cancelado pelas condições climáticas · equipe Duotone','ocean','V',0],
  ['2026-12-30','08:00','11:00','Jungle Gym · BodyTech',BT,'move','M',1],
  ['2026-12-30','08:00','09:00','Futevôlei · BodyTech',BT,'beach','M',1],
  ['2026-12-30','08:00','09:00','Hyrox Ärmel · Turma 1','com Ärmel','move','M',1],
