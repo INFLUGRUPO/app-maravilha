@@ -45,6 +45,7 @@ const C = [
  ['2026-12-30','09:00','10:00','Hyrox Ärmel · Turma 2','com Ärmel','move','M',1],
  ['2026-12-31','08:00','09:15','Sculpt & Core','com Rapha Brazilian e Rachel Pollonio','move','V',1],
  ['2026-12-31','09:30','10:30','Aula de Movimento','com Zeca Ramos','move','V',1],
+ ['2026-12-31','10:30','11:30','Funcional · aula extra','com Vitor Teles','move','V',1],
  ['2026-12-31','13:00','16:00','Aulas de surf',SURF,'ocean','V',1],
  ['2026-12-31','08:00','11:00','Beach Tennis · BodyTech',BT,'beach','M',1],
  ['2026-12-31','08:00','11:00','Jungle Gym · BodyTech',BT,'move','M',1],
